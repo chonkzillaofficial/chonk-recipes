@@ -1,0 +1,13 @@
+{
+  "block.chonk_recipes.rain_collector": "Rain Collector",
+  "item.chonk_recipes.cinnabar_dust": "Cinnabar Dust",
+  "item.chonk_recipes.deepslate_dust": "Deepslate Dust",
+  "item.chonk_recipes.flashlight_upgrade": "Flashlight Upgrade",
+  "item.chonk_recipes.flashlight_upgrade.tooltip": "Lights the area around you when enabled in a worn or held backpack. Toggle it with the backpack upgrade switch or the upgrade keybind.",
+  "gui.chonk_recipes.error.add.flashlight_exists": "This backpack already has a Flashlight Upgrade",
+  "block.chonk_recipes.experience_still": "Experience Still",
+  "item.chonk_recipes.chonk_wrench": "Chonk Wrench",
+  "item.chonk_recipes.chonk_wrench.tooltip.rotate": "Right-click to rotate IC2 and BuildCraft machines",
+  "item.chonk_recipes.chonk_wrench.tooltip.mine": "Mine an IC2 machine to pick it up without breaking it",
+  "block.chonk_recipes.flint_block": "Block of Flint"
+}

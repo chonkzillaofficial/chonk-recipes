@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ic2r"
+    }
+  ],
+  "type": "ic2r:macerator",
+  "ingredient": "minecraft:copper_boots",
+  "result": {
+    "item": "ic2r:small_copper_dust",
+    "count": 4
+  }
+}

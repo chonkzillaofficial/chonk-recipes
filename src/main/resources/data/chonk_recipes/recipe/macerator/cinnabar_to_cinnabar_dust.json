@@ -1,0 +1,7 @@
+{
+  "type": "ic2r:macerator",
+  "ingredient": "minecraft:cinnabar",
+  "result": {
+    "item": "chonk_recipes:cinnabar_dust"
+  }
+}

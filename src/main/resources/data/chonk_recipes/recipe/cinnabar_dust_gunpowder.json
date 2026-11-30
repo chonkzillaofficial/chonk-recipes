@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:dusts/cinnabar",
+    "#c:dusts/cinnabar",
+    "#c:dusts/sulfur",
+    "#c:dusts/sulfur"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:gunpowder"
+  }
+}

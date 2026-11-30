@@ -1,0 +1,130 @@
+# Chonk Recipes
+
+A Minecraft 26.3 NeoForge addon for **IndustrialCraft 2: Refactored** and **BuildCraft Community Edition**. It adds a few mid-game tools and blocks, extra ore-processing recipes, armor and tool recycling, and small compatibility fixes so the two tech mods play more nicely together.
+
+This is an addon, not a replacement. You still need IndustrialCraft 2: Refactored. BuildCraft, Sophisticated Backpacks, and Sophisticated Core unlock extra features but are not required for the IC2 recipes.
+
+Current release: **1.1.13**
+
+## Features
+
+### Block of Flint
+
+A compact storage and building block (`chonk_recipes:flint_block`). A 3×3 of flint crafts one Block of Flint; the block crafts back into 9 flint. It is stone-like (pickaxe-mineable, hardness 2.0, stone sound) and is tagged as `#c:storage_blocks/flint`.
+
+### Recycle armor and tools in the Macerator
+
+Vanilla iron, gold, copper, and diamond armor and tools, IC2 bronze armor and tools, chainmail, and netherite gear can be put in an IndustrialCraft 2 Macerator to recover tiny or small dust piles (`ic2r:small_*_dust`). Nine piles compress back into one full dust. A chestplate returns more than a sword.
+
+| Piece | Piles |
+|---|---:|
+| Helmet | 5 |
+| Chestplate | 8 |
+| Leggings | 7 |
+| Boots | 4 |
+| Sword | 2 |
+| Pickaxe | 3 |
+| Axe | 3 |
+| Hoe | 2 |
+| Shovel | 1 |
+| Spear (26.3) | 1 |
+| Horse armor | 1 |
+| Nautilus armor | 1 |
+
+- Iron, gold, copper, and diamond use the matching IC2 small dust.
+- Chainmail uses the iron pile counts for that slot.
+- Netherite pieces return the same small diamond piles as the diamond piece they were upgraded from (the netherite ingot is ignored).
+- IC2 bronze armor and tools return small bronze dust at the same counts. The IC2 bronze wrench returns 6, the forge hammer 5 iron piles, and the cutter 5 iron piles.
+- Damaged and enchanted pieces are accepted. Leather, wood, stone, the alloy chestplate, nano and quantum suits, hazmat, jetpacks, and other electric or composite gear are not recycled.
+
+### Nano and quantum armor trims
+
+IC2 nano and quantum armor can be decorated with vanilla smithing templates at a smithing table, the same way diamond or netherite armor can. EU charge and other IC2 data (night vision, HUD mode, and so on) are kept. No new trim pattern textures are added; the worn look uses IC2R's existing equipment assets with the vanilla trim renderer.
+
+### Chonk Wrench
+
+One mid-game wrench that works on both IndustrialCraft 2: Refactored machines and BuildCraft Community Edition machines. The original IC2 bronze wrench and BuildCraft wrench are unchanged.
+
+- Right-click rotates IC2 and BuildCraft machines, with no durability cost.
+- Mining an IC2 machine with it gives IC2's usual lossless wrench drops, at a cost of 1 durability.
+- Crafted from an **undamaged** IC2 bronze wrench, a BuildCraft wrench, and an iron gear, when both mods are installed. A damaged IC2 wrench will not match the recipe.
+- When you hold the Chonk Wrench and look at an IC2 machine, the same face/rotation grid overlay as the IC2 bronze wrench is shown.
+- Durability 120, same as the IC2 bronze wrench.
+
+### Rain Collector
+
+An open-top iron basin that collects rainwater into a 4,000 mB tank. It only fills while rain reaches the open top (sky exposure and a rainy biome; deserts and snow biomes do not collect).
+
+- Regular rain: 1,000 mB per minute. Thunderstorm: 1,000 mB per 15 seconds.
+- BuildCraft pipes, pumps, and IndustrialCraft 2 machines can pull water from any side.
+- Right-click with a bucket or an IC2 empty cell to fill it. A comparator reads the fill level.
+
+Crafted from glass, iron ingots, and a cauldron.
+
+### Experience Still
+
+A glass-windowed tank that sits against any side of a BuildCraft quarry. When that quarry mines XP-bearing blocks, the still captures the XP as Sophisticated Core Experience fluid (20 mB per XP) into a 16,000 mB tank (800 XP). If the tank is full, leftover XP appears as orbs instead of being voided. A Silk Touch quarry naturally yields no XP.
+
+- Fluid pipes can drain any side. Right-click with an empty bucket for a Bucket of Experience. Sneak-right-click with an empty hand to take the XP yourself.
+- Only registered when Sophisticated Core is installed. The recipe also needs BuildCraft Core and Factory.
+
+### Flashlight Upgrade
+
+A Sophisticated Backpacks upgrade that shines a smooth dynamic light around you when it is installed in a worn or held backpack and toggled on. Strength is 15 at the source and falls off over about 7.75 blocks. Toggle it with the backpack's existing upgrade switch or upgrade keybinds. Only one flashlight can be installed in a given backpack. Other players see the light only if they also have this mod.
+
+### Extra processing recipes
+
+- Macerate a cinnabar block into Cinnabar Dust, then craft two Cinnabar Dust with two sulfur dust into gunpowder.
+- Macerate cobbled deepslate into Deepslate Dust, then wash it in the Ore Washing Plant for tiny iron, copper, tin, and gold dust plus stone dust.
+- Macerate a sulfur block into sulfur dust.
+
+### Quality-of-life fixes
+
+- **Ore Washing overflow:** extra tiny dusts that do not fit in the plant's three output slots are inserted into an adjacent inventory (the block above first), and only a remainder that does not fit is dropped.
+- **Round Robin skip:** optional, default on. BuildCraft diamond wooden item pipes in Round Robin mode skip a missing filter item instead of waiting forever. Toggle `roundRobinSkipMissing` in `config/chonk_recipes-synced.toml`.
+- **IC2 energy-storage armor slots:** in BatBox, MFE, CESU, and MFSU GUIs you can put armor back into the armor row. This works around a 26.3 equipment-slot check in IC2R 26.3.11.
+
+## Requirements
+
+**Required**
+
+- Minecraft 26.3
+- NeoForge 26.3.0.115 or newer in the 26.3 line
+- IndustrialCraft 2: Refactored 26.3.11 or newer
+
+**Optional**
+
+- BuildCraft Community Edition 8.0.31 or newer — Chonk Wrench (full use and recipe), Experience Still quarry capture, Round Robin skip, and some recipes
+- Sophisticated Backpacks 3.26.23 or newer — Flashlight Upgrade
+- Sophisticated Core 1.5.42 or newer — Experience Still
+
+Install the jar on both the client and the server.
+
+## Building from source
+
+You need **JDK 25** (Minecraft 26.3 ships Java 25) and this repository.
+
+1. Download the companion mods listed in [`libs/README.md`](libs/README.md) and place those jars in the `libs/` folder with the filenames given there. The jars are not included here; they belong to their own authors and licenses.
+2. Run:
+
+   ```bash
+   ./gradlew build
+   ```
+
+3. The production jar is written to `build/libs/chonk_recipes-1.1.13.jar`.
+
+## Credits
+
+Chonk Recipes is an independent addon. It is not an official IndustrialCraft or BuildCraft project. See `NOTICE` for license details of each dependency.
+
+- IndustrialCraft 2: Refactored by kennyChan (GNU Affero General Public License v3.0)
+- BuildCraft Community Edition by CurativeTree, ShipovskijKorp, and the BCCE team, based on the original BuildCraft work (Mozilla Public License 2.0)
+- Sophisticated Backpacks and Sophisticated Core by P3pp3rF1y, with backpack art by Ridanisaurus
+
+## License
+
+This project is licensed under the **GNU Affero General Public License v3.0**, to stay compatible with IndustrialCraft 2: Refactored. The full text is in [`LICENSE`](LICENSE). The distributed jar also includes `LICENSE` and `NOTICE` at its root.
+
+## Development notes
+
+Parts of the mod were written with AI assistance and then reviewed and tested in game. Gallery images are real in-game screenshots or item renders of this mod's own textures. If a later showcase image is AI-edited, it will be labeled.

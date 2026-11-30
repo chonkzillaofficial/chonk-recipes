@@ -1,0 +1,103 @@
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="Chonk_Zilla"
+description='''
+Adds a compact Block of Flint, a Rain Collector block, an Experience Still that captures XP from an adjacent BuildCraft quarry as Sophisticated Core Experience fluid, a Chonk Wrench that works on both IndustrialCraft 2 and BuildCraft machines, Cinnabar Dust and Deepslate Dust (with IndustrialCraft 2: Refactored macerator and ore-washing recipes, including sulfur block to sulfur dust), vanilla smithing-template armor trims on IndustrialCraft 2 nano and quantum armor, a Sophisticated Backpacks Flashlight Upgrade that lights the area around the player with smooth client-side dynamic lighting, and a server config option so BuildCraft diamond wooden item pipes in Round Robin mode skip missing filter items.
+'''
+
+[[mixins]]
+config="chonk_recipes.mixins.json"
+
+[[mixins]]
+config="chonk_recipes.ic2r.mixins.json"
+requiredMods=["ic2r"]
+
+[[mixins]]
+config="chonk_recipes.bcce.mixins.json"
+requiredMods=["buildcrafttransport"]
+
+[[mixins]]
+config="chonk_recipes.builders.mixins.json"
+requiredMods=["buildcraftbuilders"]
+
+# Needed on both client and server: the item has to exist in both registries, and both recipes are data-driven.
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="ic2r"
+    type="required"
+    versionRange="[26.3.11,)"
+    ordering="AFTER"
+    side="BOTH"
+    reason="The macerator recipe uses the ic2r:macerator recipe type, and sulfur dust comes from IndustrialCraft 2: Refactored. Asset overrides for nano/quantum trim item models must load after IC2R."
+
+[[dependencies.${mod_id}]]
+    modId="sophisticatedbackpacks"
+    type="optional"
+    versionRange="[3.26.23,)"
+    ordering="NONE"
+    side="BOTH"
+    reason="The Flashlight Upgrade is a Sophisticated Backpacks upgrade. Cinnabar recipes still work without it."
+
+[[dependencies.${mod_id}]]
+    modId="sophisticatedcore"
+    type="optional"
+    versionRange="[1.5.42,)"
+    ordering="NONE"
+    side="BOTH"
+    reason="Experience Still stores sophisticatedcore:xp_still (20 mB per XP). The block is not registered if this mod is absent."
+
+[[dependencies.${mod_id}]]
+    modId="buildcrafttransport"
+    type="optional"
+    versionRange="[8.0.31,)"
+    ordering="NONE"
+    side="BOTH"
+    reason="Optional mixin: diamond wooden item pipes can skip missing Round Robin filter items."
+
+[[dependencies.${mod_id}]]
+    modId="buildcraftbuilders"
+    type="optional"
+    versionRange="[8.0.31,)"
+    ordering="NONE"
+    side="BOTH"
+    reason="Optional mixin: Experience Still captures XP from an adjacent BuildCraft quarry."
+
+[[dependencies.${mod_id}]]
+    modId="buildcraftcore"
+    type="optional"
+    versionRange="[8.0.31,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="buildcraftfactory"
+    type="optional"
+    versionRange="[8.0.31,)"
+    ordering="NONE"
+    side="BOTH"
+    reason="The Experience Still recipe uses the BuildCraft tank and gear items."
+
+[[dependencies.${mod_id}]]
+    modId="buildcraftlib"
+    type="optional"
+    versionRange="[8.0.31,)"
+    ordering="NONE"
+    side="BOTH"
+    reason="The Chonk Wrench implements BuildCraft's IToolWrench and calls BC rotate when this library is present."

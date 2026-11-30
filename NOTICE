@@ -1,0 +1,34 @@
+Chonk Recipes
+Copyright (C) 2026 Chonk_Zilla
+
+Licensed under the GNU Affero General Public License v3.0.
+The full license text is in the LICENSE file at the root of this
+project and of the distributed jar.
+
+Chonk Recipes is an independent addon. It is not an official
+IndustrialCraft or BuildCraft project, and it is not affiliated
+with or endorsed by the authors of its dependencies.
+
+Credits and third-party licenses
+================================
+
+IndustrialCraft 2: Refactored (ic2r)
+  Author: kennyChan
+  License: GNU Affero General Public License v3.0
+  This project is an addon for IC2R and includes mixin patches that
+  inject into IC2R classes. It does not redistribute IC2R itself.
+
+BuildCraft Community Edition
+  Authors: CurativeTree, ShipovskijKorp, and the BCCE team, based on
+  the original BuildCraft work
+  License: Mozilla Public License 2.0
+  This project optionally integrates with BCCE (Chonk Wrench,
+  Experience Still quarry capture, Round Robin skip, and related
+  recipes). It does not redistribute BCCE itself.
+
+Sophisticated Backpacks and Sophisticated Core
+  Authors: P3pp3rF1y; backpack art by Ridanisaurus
+  License: All Rights Reserved
+  Optional features (Flashlight Upgrade, Experience Still fluid)
+  use their public APIs only. No code or assets from those mods are
+  copied, and this project does not mixin into them.

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "chonk_recipes:flint_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "minecraft:flint"
+  }
+}

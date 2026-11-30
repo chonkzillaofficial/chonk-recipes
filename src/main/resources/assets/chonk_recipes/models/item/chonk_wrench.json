@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "chonk_recipes:item/chonk_wrench"
+  }
+}

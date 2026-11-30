@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ic2r"
+    }
+  ],
+  "type": "ic2r:macerator",
+  "ingredient": "minecraft:iron_helmet",
+  "result": {
+    "item": "ic2r:small_iron_dust",
+    "count": 5
+  }
+}

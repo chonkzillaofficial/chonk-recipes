@@ -1,0 +1,37 @@
+{
+    "parent": "minecraft:block/block",
+    "ambientocclusion": true,
+    "render_type": "minecraft:cutout",
+    "textures": {
+        "particle": "chonk_recipes:block/experience_still_side",
+        "side": "chonk_recipes:block/experience_still_side",
+        "end": "chonk_recipes:block/experience_still_end",
+        "fluid": "chonk_recipes:block/experience_still_fluid"
+    },
+    "elements": [
+        {
+            "from": [0, 0, 0],
+            "to": [16, 16, 16],
+            "faces": {
+                "down":  { "texture": "#end", "cullface": "down" },
+                "up":    { "texture": "#end", "cullface": "up" },
+                "north": { "texture": "#side", "cullface": "north" },
+                "south": { "texture": "#side", "cullface": "south" },
+                "west":  { "texture": "#side", "cullface": "west" },
+                "east":  { "texture": "#side", "cullface": "east" }
+            }
+        },
+        {
+            "from": [1, 1, 1],
+            "to": [15, 7, 15],
+            "faces": {
+                "down":  { "texture": "#fluid" },
+                "up":    { "texture": "#fluid" },
+                "north": { "texture": "#fluid" },
+                "south": { "texture": "#fluid" },
+                "west":  { "texture": "#fluid" },
+                "east":  { "texture": "#fluid" }
+            }
+        }
+    ]
+}

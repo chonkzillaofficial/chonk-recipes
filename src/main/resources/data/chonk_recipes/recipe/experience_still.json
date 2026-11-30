@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "sophisticatedcore"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "buildcraftcore"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "buildcraftfactory"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "#c:gears/gold",
+    "g": "minecraft:glass",
+    "T": "buildcraftfactory:tank",
+    "I": "#c:gears/iron",
+    "E": "minecraft:experience_bottle"
+  },
+  "pattern": [
+    "GgG",
+    "gTg",
+    "IEI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chonk_recipes:experience_still"
+  }
+}

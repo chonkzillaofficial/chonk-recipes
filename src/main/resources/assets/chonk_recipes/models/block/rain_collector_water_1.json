@@ -1,0 +1,26 @@
+{
+    "ambientocclusion": false,
+    "textures": {
+        "particle": "chonk_recipes:block/rain_collector_side",
+        "content": "chonk_recipes:block/rain_collector_water"
+    },
+    "elements": [
+        {
+            "from": [
+                2,
+                4,
+                2
+            ],
+            "to": [
+                14,
+                7,
+                14
+            ],
+            "faces": {
+                "up": {
+                    "texture": "#content"
+                }
+            }
+        }
+    ]
+}

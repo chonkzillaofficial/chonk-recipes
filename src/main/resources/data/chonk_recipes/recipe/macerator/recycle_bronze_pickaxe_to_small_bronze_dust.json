@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ic2r"
+    }
+  ],
+  "type": "ic2r:macerator",
+  "ingredient": "ic2r:bronze_pickaxe",
+  "result": {
+    "item": "ic2r:small_bronze_dust",
+    "count": 3
+  }
+}

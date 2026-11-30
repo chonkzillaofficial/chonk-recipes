@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "chonk_recipes:rain_collector",
+    "chonk_recipes:experience_still",
+    "chonk_recipes:flint_block"
+  ]
+}

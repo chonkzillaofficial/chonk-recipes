@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.chonkzilla.chonkrecipes.mixin.ic2r",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "StandardMachineWashingMixin",
+    "SlotArmorMixin",
+    "Ic2rTileEntityBlockWrenchMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

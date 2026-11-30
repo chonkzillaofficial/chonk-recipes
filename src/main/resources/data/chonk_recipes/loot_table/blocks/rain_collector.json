@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chonk_recipes:rain_collector"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "chonk_recipes:blocks/rain_collector"
+}

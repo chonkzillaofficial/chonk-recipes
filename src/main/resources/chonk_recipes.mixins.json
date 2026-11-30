@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.chonkzilla.chonkrecipes.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "LightCoordsUtilMixin",
+    "EntityRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

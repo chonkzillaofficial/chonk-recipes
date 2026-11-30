@@ -1,0 +1,42 @@
+{
+    "parent": "minecraft:block/block",
+    "render_type": "minecraft:translucent",
+    "textures": {
+        "fluid": "chonk_recipes:block/experience_still_fluid",
+        "particle": "chonk_recipes:block/experience_still_fluid"
+    },
+    "elements": [
+        {
+            "from": [
+                1,
+                1,
+                1
+            ],
+            "to": [
+                15,
+                7,
+                15
+            ],
+            "faces": {
+                "down": {
+                    "texture": "#fluid"
+                },
+                "up": {
+                    "texture": "#fluid"
+                },
+                "north": {
+                    "texture": "#fluid"
+                },
+                "south": {
+                    "texture": "#fluid"
+                },
+                "west": {
+                    "texture": "#fluid"
+                },
+                "east": {
+                    "texture": "#fluid"
+                }
+            }
+        }
+    ]
+}

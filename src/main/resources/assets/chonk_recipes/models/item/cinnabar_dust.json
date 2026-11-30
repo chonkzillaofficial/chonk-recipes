@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "chonk_recipes:item/cinnabar_dust"
+  }
+}

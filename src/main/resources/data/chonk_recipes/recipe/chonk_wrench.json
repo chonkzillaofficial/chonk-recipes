@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ic2r"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "buildcraftcore"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "ic2r:wrench",
+      "components": {
+        "minecraft:damage": 0
+      }
+    },
+    "buildcraftcore:wrench",
+    "#c:gears/iron"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chonk_recipes:chonk_wrench"
+  }
+}

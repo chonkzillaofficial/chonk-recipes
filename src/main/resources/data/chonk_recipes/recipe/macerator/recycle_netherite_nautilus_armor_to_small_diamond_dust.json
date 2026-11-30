@@ -1,0 +1,13 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ic2r"
+    }
+  ],
+  "type": "ic2r:macerator",
+  "ingredient": "minecraft:netherite_nautilus_armor",
+  "result": {
+    "item": "ic2r:small_diamond_dust"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.chonkzilla.chonkrecipes.mixin.builders",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "TileQuarryTaskBreakBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

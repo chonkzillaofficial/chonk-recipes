@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ic2r"
+    }
+  ],
+  "type": "ic2r:macerator",
+  "ingredient": "minecraft:golden_sword",
+  "result": {
+    "item": "ic2r:small_gold_dust",
+    "count": 2
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "ic2r:nano_helmet",
+    "ic2r:nano_chestplate",
+    "ic2r:nano_leggings",
+    "ic2r:nano_boots",
+    "ic2r:quantum_helmet",
+    "ic2r:quantum_chestplate",
+    "ic2r:quantum_leggings",
+    "ic2r:quantum_boots"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    { "apply": { "model": "chonk_recipes:block/experience_still_frame" } },
+    { "when": { "level": "1" }, "apply": { "model": "chonk_recipes:block/experience_still_fluid_1" } },
+    { "when": { "level": "2" }, "apply": { "model": "chonk_recipes:block/experience_still_fluid_2" } },
+    { "when": { "level": "3" }, "apply": { "model": "chonk_recipes:block/experience_still_fluid_3" } },
+    { "when": { "level": "4" }, "apply": { "model": "chonk_recipes:block/experience_still_fluid_4" } }
+  ]
+}

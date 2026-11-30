@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "sophisticatedbackpacks"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ic2r"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "sophisticatedbackpacks:upgrade_base",
+    "C": "ic2r:advanced_circuit",
+    "G": "minecraft:glowstone",
+    "I": "minecraft:gold_ingot",
+    "T": "minecraft:torch"
+  },
+  "pattern": [
+    "TIT",
+    "GBG",
+    "TCT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chonk_recipes:flashlight_upgrade"
+  }
+}
