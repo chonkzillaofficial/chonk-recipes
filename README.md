@@ -48,9 +48,16 @@ One mid-game wrench that works on both IndustrialCraft 2: Refactored machines an
 
 - Right-click rotates IC2 and BuildCraft machines, with no durability cost.
 - Mining an IC2 machine with it gives IC2's usual lossless wrench drops, at a cost of 1 durability.
+- Durability is twice the IC2 bronze wrench (240 on IC2R 26.3.11, whose bronze wrench is 120). The per-use cost is still 1.
+- It can take Unbreaking (enchanting table or anvil) and Mending (anvil / treasure). Those are the only vanilla enchantments whose `supported_items` is `#minecraft:enchantable/durability`. Curse of Vanishing also applies on the anvil because `#minecraft:enchantable/vanishing` includes that durability tag. Efficiency, Silk Touch, Fortune, and Sharpness will not apply.
 - Crafted from an **undamaged** IC2 bronze wrench, a BuildCraft wrench, and an iron gear, when both mods are installed. A damaged IC2 wrench will not match the recipe.
 - When you hold the Chonk Wrench and look at an IC2 machine, the same face/rotation grid overlay as the IC2 bronze wrench is shown.
-- Durability 120, same as the IC2 bronze wrench.
+
+### Electric Chonk Wrench
+
+An electric version (`chonk_recipes:electric_chonk_wrench`) that does everything the Chonk Wrench does, but spends EU instead of durability. It matches IC2's electric wrench: 12,000 EU capacity, tier 1, 250 EU/t transfer, and 100 EU per lossless machine dismantle. Rotate is free. It charges in a BatBox, MFE, and other IC2 chargers, shows a charge bar, and is in the `#ic2r:wrenches` and `#c:tools/wrench` tags. It is not enchantable (no enchanting table, no anvil books), the same as IC2's electric wrench.
+
+Crafted shapeless from an undamaged Chonk Wrench and an IC2 small power unit, which is the same upgrade IC2 uses for its own electric wrench. A damaged Chonk Wrench will not match.
 
 ### Rain Collector
 

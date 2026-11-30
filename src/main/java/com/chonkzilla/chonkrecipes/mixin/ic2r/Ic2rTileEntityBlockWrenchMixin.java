@@ -1,6 +1,7 @@
 package com.chonkzilla.chonkrecipes.mixin.ic2r;
 
 import com.chonkzilla.chonkrecipes.ChonkRecipes;
+import com.chonkzilla.chonkrecipes.item.ElectricChonkWrenchItem;
 
 import me.kenny.ic2r.core.block.personal.IPersonalBlock;
 import me.kenny.ic2r.core.block.tileentity.Ic2rTileEntityBlock;
@@ -20,7 +21,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Personal / unbreakable IC2 blocks only accept {@code instanceof ItemToolWrench}
  * (or the electric wrench) when computing destroy progress. This adds the Chonk
- * Wrench as an additional accepted tool. IC2's own wrenches are unchanged.
+ * Wrench (and the Electric Chonk Wrench, when it has enough charge) as an
+ * additional accepted tool. IC2's own wrenches are unchanged.
  */
 @Mixin(value = Ic2rTileEntityBlock.class, remap = false)
 public abstract class Ic2rTileEntityBlockWrenchMixin {
@@ -42,7 +44,9 @@ public abstract class Ic2rTileEntityBlockWrenchMixin {
             return;
         }
         ItemStack tool = player.getMainHandItem();
-        if (ChonkRecipes.CHONK_WRENCH == null || !tool.is(ChonkRecipes.CHONK_WRENCH.get())) {
+        boolean mechanical = ChonkRecipes.CHONK_WRENCH != null && tool.is(ChonkRecipes.CHONK_WRENCH.get());
+        boolean electric = ElectricChonkWrenchItem.isElectric(tool) && ElectricChonkWrenchItem.canTakeEnergy(tool, 1.0);
+        if (!mechanical && !electric) {
             return;
         }
         Ic2rTileEntityBlock self = (Ic2rTileEntityBlock) (Object) this;

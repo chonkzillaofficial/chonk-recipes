@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "chonk_recipes:chonk_wrench"
+    "chonk_recipes:chonk_wrench",
+    "chonk_recipes:electric_chonk_wrench"
   ]
 }

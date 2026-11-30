@@ -7,6 +7,7 @@ import com.chonkzilla.chonkrecipes.block.RainCollectorBlockEntity;
 import com.chonkzilla.chonkrecipes.flashlight.FlashlightUpgrades;
 import com.chonkzilla.chonkrecipes.item.ChonkWrenchEvents;
 import com.chonkzilla.chonkrecipes.item.ChonkWrenchItem;
+import com.chonkzilla.chonkrecipes.item.ElectricChonkWrenchItem;
 import com.chonkzilla.chonkrecipes.quarry.ExperienceStillEvents;
 
 import net.minecraft.core.registries.Registries;
@@ -80,7 +81,16 @@ public class ChonkRecipes {
 
     public static final DeferredItem<Item> CHONK_WRENCH = ITEMS.registerItem(
         "chonk_wrench",
-        props -> ChonkWrenchItem.create(props.stacksTo(1).durability(ChonkWrenchItem.DURABILITY))
+        props -> ChonkWrenchItem.create(
+            props.stacksTo(1)
+                .durability(ChonkWrenchItem.DURABILITY)
+                .enchantable(ChonkWrenchItem.ENCHANTMENT_VALUE)
+        )
+    );
+
+    public static final DeferredItem<Item> ELECTRIC_CHONK_WRENCH = ITEMS.registerItem(
+        "electric_chonk_wrench",
+        props -> ElectricChonkWrenchItem.create(props.stacksTo(1))
     );
 
     public ChonkRecipes(IEventBus modEventBus, ModContainer modContainer) {
@@ -138,6 +148,7 @@ public class ChonkRecipes {
         }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(CHONK_WRENCH);
+            ElectricChonkWrenchItem.addCreative(event);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(CINNABAR_DUST);

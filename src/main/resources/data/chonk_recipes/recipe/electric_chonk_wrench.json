@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ic2r"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "chonk_recipes:chonk_wrench",
+      "components": {
+        "minecraft:damage": 0
+      }
+    },
+    "ic2r:small_power_unit"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chonk_recipes:electric_chonk_wrench"
+  }
+}

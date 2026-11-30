@@ -12,8 +12,9 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 /**
- * Hooks block-break so the Chonk Wrench gets IC2's lossless wrench drops.
- * Does not change the IC2 or BuildCraft wrench items themselves.
+ * Hooks block-break so the Chonk Wrench and Electric Chonk Wrench get IC2's
+ * lossless wrench drops. The mechanical wrench spends 1 durability; the
+ * electric wrench spends 100 EU. Does not change IC2 or BuildCraft wrenches.
  */
 public final class ChonkWrenchEvents {
     private ChonkWrenchEvents() {
@@ -25,10 +26,15 @@ public final class ChonkWrenchEvents {
             return;
         }
         ItemStack tool = player.getMainHandItem();
-        if (!tool.is(ChonkRecipes.CHONK_WRENCH.get())) {
+        boolean mechanical = ChonkRecipes.CHONK_WRENCH != null && tool.is(ChonkRecipes.CHONK_WRENCH.get());
+        boolean electric = ElectricChonkWrenchItem.isElectric(tool);
+        if (!mechanical && !electric) {
             return;
         }
         if (!ModList.get().isLoaded("ic2r")) {
+            return;
+        }
+        if (electric && !ElectricChonkWrenchItem.canTakeEnergy(tool, 1.0)) {
             return;
         }
         Level world = (Level) event.getLevel();
@@ -36,7 +42,11 @@ public final class ChonkWrenchEvents {
         BlockState state = event.getState();
         if (ChonkWrenchIc2.tryRemove(world, player, pos, state)) {
             if (!player.getAbilities().instabuild) {
-                tool.hurtAndBreak(1, player, InteractionHand.MAIN_HAND.asEquipmentSlot());
+                if (electric) {
+                    ElectricChonkWrenchItem.consumeEnergy(tool, 1.0, player);
+                } else {
+                    tool.hurtAndBreak(1, player, InteractionHand.MAIN_HAND.asEquipmentSlot());
+                }
             }
             event.setCanceled(true);
         }

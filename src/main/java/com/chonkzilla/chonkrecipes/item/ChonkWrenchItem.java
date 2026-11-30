@@ -21,7 +21,18 @@ import net.neoforged.fml.ModList;
  * otherwise PASS so block GUIs and BuildCraft's own wrench paths can run.
  */
 public class ChonkWrenchItem extends Item {
-    public static final int DURABILITY = 120;
+    /**
+     * IC2R 26.3.11 registers the bronze wrench with {@code .durability(120)}
+     * in {@code me.kenny.ic2r.core.ref.items.Ic2rItemsTools} (from
+     * {@code ic2r-neoforge-26.3.11.jar}). The Chonk Wrench is twice that.
+     * Item components are not bound yet during our RegisterEvent, so this
+     * cannot be read from a live {@code ItemStack} at registration time.
+     * The smoke test still asserts {@code chonk wrench max == 2 * ic2r:wrench max}.
+     */
+    public static final int IC2R_26_3_11_BRONZE_WRENCH_DURABILITY = 120;
+    public static final int DURABILITY = IC2R_26_3_11_BRONZE_WRENCH_DURABILITY * 2;
+    /** Enchanting-table weight; Unbreaking is the only table enchantment this item accepts. */
+    public static final int ENCHANTMENT_VALUE = 10;
     public static final float WRENCH_DESTROY_SPEED = 6.0F;
 
     public ChonkWrenchItem(Properties properties) {

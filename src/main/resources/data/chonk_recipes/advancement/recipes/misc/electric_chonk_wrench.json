@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_chonk_wrench": {
+      "conditions": {
+        "items": [
+          {
+            "items": "chonk_recipes:chonk_wrench"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "chonk_recipes:electric_chonk_wrench"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_chonk_wrench"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "chonk_recipes:electric_chonk_wrench"
+    ]
+  }
+}
