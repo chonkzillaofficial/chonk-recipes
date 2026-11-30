@@ -1,0 +1,11 @@
+{
+  "homepage": "https://www.curseforge.com/minecraft/mc-mods/chonk-recipes-addons",
+  "26.3": {
+    "1.1.13": "Block of Flint storage block, undamaged Chonk Wrench recipe, and IC2 wrench overlay.",
+    "1.1.14": "Macerator recycle yields now scale with remaining durability. The in-game display name is Chonk Recipes & Addons."
+  },
+  "promos": {
+    "26.3-latest": "1.1.14",
+    "26.3-recommended": "1.1.14"
+  }
+}
