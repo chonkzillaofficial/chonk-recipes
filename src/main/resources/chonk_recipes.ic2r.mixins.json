@@ -6,7 +6,8 @@
   "mixins": [
     "StandardMachineWashingMixin",
     "SlotArmorMixin",
-    "Ic2rTileEntityBlockWrenchMixin"
+    "Ic2rTileEntityBlockWrenchMixin",
+    "MachineRecipeHelperDurabilityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

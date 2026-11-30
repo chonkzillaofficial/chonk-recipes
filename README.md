@@ -1,10 +1,10 @@
-# Chonk Recipes
+# Chonk Recipes & Addons
 
 A Minecraft 26.3 NeoForge addon for **IndustrialCraft 2: Refactored** and **BuildCraft Community Edition**. It adds a few mid-game tools and blocks, extra ore-processing recipes, armor and tool recycling, and small compatibility fixes so the two tech mods play more nicely together.
 
 This is an addon, not a replacement. You still need IndustrialCraft 2: Refactored. BuildCraft, Sophisticated Backpacks, and Sophisticated Core unlock extra features but are not required for the IC2 recipes.
 
-Current release: **1.1.13**
+Current release: **1.1.14**. The in-game / mods-menu display name is **Chonk Recipes & Addons**. The mod id remains `chonk_recipes`.
 
 ## Features
 
@@ -35,7 +35,8 @@ Vanilla iron, gold, copper, and diamond armor and tools, IC2 bronze armor and to
 - Chainmail uses the iron pile counts for that slot.
 - Netherite pieces return the same small diamond piles as the diamond piece they were upgraded from (the netherite ingot is ignored).
 - IC2 bronze armor and tools return small bronze dust at the same counts. The IC2 bronze wrench returns 6, the forge hammer 5 iron piles, and the cutter 5 iron piles.
-- Damaged and enchanted pieces are accepted. Leather, wood, stone, the alloy chestplate, nano and quantum suits, hazmat, jetpacks, and other electric or composite gear are not recycled.
+- Damaged and enchanted pieces are accepted. The number of piles scales with remaining durability: `piles = max(1, floor(maxPiles * (maxDamage - damage) / maxDamage))`, using the table above as the undamaged maximum. A nearly broken piece still returns at least one pile. Items without durability keep the full count. Enchantments do not change the yield. Output item types are unchanged.
+- Leather, wood, stone, the alloy chestplate, nano and quantum suits, hazmat, jetpacks, and other electric or composite gear are not recycled.
 
 ### Nano and quantum armor trims
 
@@ -111,7 +112,7 @@ You need **JDK 25** (Minecraft 26.3 ships Java 25) and this repository.
    ./gradlew build
    ```
 
-3. The production jar is written to `build/libs/chonk_recipes-1.1.13.jar`.
+3. The production jar is written to `build/libs/chonk_recipes-1.1.14.jar`.
 
 ## Credits
 
