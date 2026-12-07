@@ -84,7 +84,7 @@ Stairs, slabs, and walls for reinforced stone, plus smooth, polished, brick, cra
 ### BuildCraft pipes
 
 - **Obsidian Diamond Pipe:** an obsidian pipe with a 9-slot whitelist/blacklist filter for what it picks up.
-- **Engineered Wooden Extraction Pipe** (item and fluid): behaves like a wooden pipe with four redstone engines built in, with no engines needed. It has a 12/16 housing so it looks bulkier than a regular BC pipe; the connections stay 8/16 so they meet a normal pipe flush. Right-click opens an Extraction ON/OFF button; new pipes start OFF. Recipe: engines in the corners, iron gears on the edges, a wooden pipe in the centre.
+- **Engineered Wooden Extraction Pipe** (item and fluid): behaves like a wooden pipe with four redstone engines built in, with no engines needed. It has a 10/16 housing so it looks a little bulkier than a regular BC pipe; the connections stay 8/16 so they meet a normal pipe flush. Right-click opens an Extraction ON/OFF button; new pipes start OFF. Recipe: engines in the corners, iron gears on the edges, a wooden pipe in the centre.
 
 ### Flashlight Upgrade
 

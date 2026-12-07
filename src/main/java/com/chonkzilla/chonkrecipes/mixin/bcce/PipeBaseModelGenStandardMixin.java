@@ -16,7 +16,7 @@ import buildcraft.transport.client.model.PipeModelCacheBase.PipeBaseCutoutKey;
 
 /**
  * BuildCraft bakes every pipe at a hardcoded 8/16. The Engineered Wooden
- * Extraction Pipe uses a 12/16 housing; connections stay 8/16 so they meet
+ * Extraction Pipe uses a 10/16 housing; connections stay 8/16 so they meet
  * a regular wooden pipe flush. Same hook works on BCCE 8.0.31 and 8.0.32.
  *
  * Translucent colour overlays are left alone: these pipes are not colourable,

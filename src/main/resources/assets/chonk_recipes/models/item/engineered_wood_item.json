@@ -3,73 +3,73 @@
   "ambientocclusion": false,
   "gui_light": "front",
   "textures": {
-    "pipe": "chonk_recipes:pipes/engineered_wood_item_clear",
-    "particle": "chonk_recipes:pipes/engineered_wood_item_clear"
+    "pipe": "chonk_recipes:block/pipe/engineered_wood_housing",
+    "particle": "chonk_recipes:block/pipe/engineered_wood_housing"
   },
   "elements": [
     {
       "from": [
-        2,
+        3,
         0,
-        2
+        3
       ],
       "to": [
-        14,
+        13,
         16,
-        14
+        13
       ],
       "shade": false,
       "faces": {
         "down": {
           "uv": [
-            2,
-            2,
-            14,
-            14
+            3,
+            3,
+            13,
+            13
           ],
           "texture": "#pipe"
         },
         "up": {
           "uv": [
-            2,
-            2,
-            14,
-            14
+            3,
+            3,
+            13,
+            13
           ],
           "texture": "#pipe"
         },
         "north": {
           "uv": [
-            2,
+            3,
             0,
-            14,
+            13,
             16
           ],
           "texture": "#pipe"
         },
         "south": {
           "uv": [
-            2,
+            3,
             0,
-            14,
+            13,
             16
           ],
           "texture": "#pipe"
         },
         "west": {
           "uv": [
-            2,
+            3,
             0,
-            14,
+            13,
             16
           ],
           "texture": "#pipe"
         },
         "east": {
           "uv": [
-            2,
+            3,
             0,
-            14,
+            13,
             16
           ],
           "texture": "#pipe"

@@ -219,7 +219,8 @@ public final class EngineeredPipeTest {
         AABB box = shape.bounds();
         // Rigs connect west-east, so Y and Z show the cross-section.
         if (bulky) {
-            check(box.minY <= 0.126 && box.maxY >= 0.874 && box.minZ <= 0.126 && box.maxZ >= 0.874,
+            check(box.minY <= 0.188 && box.maxY >= 0.812 && box.minZ <= 0.188 && box.maxZ >= 0.812
+                    && box.minY >= 0.18 && box.maxY <= 0.82,
                 r.name + "_bulky_collision", box.toString());
         } else {
             check(box.minY >= 0.24 && box.maxY <= 0.76 && box.minZ >= 0.24 && box.maxZ <= 0.76,

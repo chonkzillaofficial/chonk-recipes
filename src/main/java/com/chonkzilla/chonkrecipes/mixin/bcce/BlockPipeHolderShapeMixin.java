@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Collision, selection and wrench hit boxes must match the 12/16 housing.
+ * Collision, selection and wrench hit boxes must match the 10/16 housing.
  * BuildCraft caches connection shapes by distance only, so engineered pipes
  * get their own shapes here and never enter that 8/16 cache.
  */

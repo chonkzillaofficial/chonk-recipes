@@ -14,14 +14,16 @@ import buildcraft.lib.compat.RenderCompat;
 import buildcraft.lib.compat.mc2612.client.renderer.block.model.BakedQuad;
 import buildcraft.lib.misc.ColourUtil;
 import buildcraft.transport.BCTransportSprites;
-import buildcraft.transport.client.model.PipeBaseModelGenStandard;
 import buildcraft.transport.client.model.PipeModelCacheBase.PipeBaseCutoutKey;
 import buildcraft.transport.client.model.PipeModelCacheBase.PipeBaseTranslucentKey;
 import buildcraft.transport.internal.pipe.EnumPipeColourType;
-import buildcraft.transport.internal.pipe.PipeFaceTex;
+import buildcraft.transport.internal.pipe.PipeDefinition;
 import buildcraft.transport.pipe.Pipe;
 
+import com.chonkzilla.chonkrecipes.ChonkRecipes;
+
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -31,12 +33,22 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * Visual and collision geometry for the Engineered Wooden Extraction Pipe.
  * BuildCraft CE 8.0.31 / 8.0.32 has no per-definition pipe size: models and
- * boxes are hardcoded at 8/16. This builds a 12/16 housing around the core
- * and keeps 8/16 connections so joins to normal pipes stay flush.
+ * boxes are hardcoded at 8/16. This builds a 10/16 housing (about 20%
+ * thicker than a regular pipe) and keeps 8/16 connections so joins stay flush.
+ *
+ * Housing sprites are 16x16 at {@link #HOUSING_ITEM} / {@link #HOUSING_FLUID}:
+ *   face  from16(3,3,13,13)  — 10x10, maps 1:1 onto each 10/16 housing face
+ *   nipple from16(4,0,12,3) / (4,13,12,16) / (0,4,3,12) / (13,4,16,12)
+ *     — 8x3, maps 1:1 onto each 8/16 x 3/16 connection
  */
 public final class EngineeredPipeGeometry {
-    /** Half-width of the housing (12/16 diameter). */
-    public static final double CORE_RADIUS = 6.0 / 16.0;
+    public static final Identifier HOUSING_ITEM = Identifier.fromNamespaceAndPath(
+        ChonkRecipes.MODID, "block/pipe/engineered_wood_housing");
+    public static final Identifier HOUSING_FLUID = Identifier.fromNamespaceAndPath(
+        ChonkRecipes.MODID, "block/pipe/engineered_wood_fluid_housing");
+
+    /** Half-width of the housing (10/16 diameter). */
+    public static final double CORE_RADIUS = 5.0 / 16.0;
     /** Half-width of connections (8/16, same as a regular BC pipe). */
     public static final double ARM_RADIUS = 4.0 / 16.0;
     /** BuildCraft's default "connected to the block face" sentinel. */
@@ -50,13 +62,12 @@ public final class EngineeredPipeGeometry {
     private static final int[][] UVS_ROT = {
         {2, 0, 3, 3}, {0, 2, 1, 1}, {2, 0, 0, 2}, {0, 2, 2, 0}, {3, 3, 0, 2}, {1, 1, 2, 0}
     };
-    // The usual 4-pixel cap strips are mostly transparent, so on a 2/16 nipple
-    // they vanish. Use the solid wood/iron bar so the connection stays visible.
+    // 8x3 nipple strips on the dedicated housing sheet (1:1 onto a 3/16-long arm).
     private static final UvFaceData[] ARM_UVS = {
-        UvFaceData.from16(4, 4, 12, 5),
-        UvFaceData.from16(4, 4, 12, 5),
-        UvFaceData.from16(4, 4, 12, 5),
-        UvFaceData.from16(4, 4, 12, 5)
+        UvFaceData.from16(4, 0, 12, 3),
+        UvFaceData.from16(4, 13, 12, 16),
+        UvFaceData.from16(0, 4, 3, 12),
+        UvFaceData.from16(13, 4, 16, 12)
     };
 
     private EngineeredPipeGeometry() {}
@@ -69,7 +80,7 @@ public final class EngineeredPipeGeometry {
         if (distance <= 0.0F) {
             return Shapes.empty();
         }
-        // Arm starts at the 12/16 housing face and ends where a regular BC arm would
+        // Arm starts at the 10/16 housing face and ends where a regular BC arm would
         // (block face for the 0.25 default, or further when a custom connection extends).
         double coreFace = 0.5 + axisStep(face) * CORE_RADIUS;
         double armEnd = 0.5 + axisStep(face) * (0.25 + distance);
@@ -130,7 +141,7 @@ public final class EngineeredPipeGeometry {
 
     public static List<BakedQuad> generateCutout(PipeBaseCutoutKey key) {
         List<MutableQuad> quads = new ArrayList<>();
-        TextureAtlasSprite[] spriteArray = PipeBaseModelGenStandard.SPRITES.get(key.definition);
+        TextureAtlasSprite housing = housingSprite(key.definition);
         TextureAtlasSprite borderSprite = borderSprite(key);
         int argb = borderSprite == null ? -1 : (0xFF000000 | ColourUtil.getLightHex(key.colour));
         int borderR = argb >> 16 & 0xFF;
@@ -139,20 +150,9 @@ public final class EngineeredPipeGeometry {
 
         for (Direction face : Direction.values()) {
             float size = key.connections[face.ordinal()];
-            PipeFaceTex tex = size > 0.0F ? key.sideSprites[face.ordinal()] : key.centerSprite;
             List<MutableQuad> templates = size > 0.0F ? connectedTemplates(face, size) : coreFaceTemplates(face);
             int startIndex = quads.size();
-            for (int i = 0; i < tex.getCount(); i++) {
-                addQuads(templates, quads, sprite(spriteArray, tex, i));
-                int c = tex.getColour(i);
-                int r = c >> 0 & 0xFF;
-                int g = c >> 8 & 0xFF;
-                int b = c >> 16 & 0xFF;
-                for (int q = startIndex; q < quads.size(); q++) {
-                    quads.get(q).multColouri(r, g, b, 255);
-                }
-                startIndex = quads.size();
-            }
+            addQuads(templates, quads, housing);
             if (borderSprite != null) {
                 addQuads(templates, quads, borderSprite);
                 for (int i = startIndex; i < quads.size(); i++) {
@@ -193,10 +193,7 @@ public final class EngineeredPipeGeometry {
     private static List<MutableQuad> coreFaceTemplates(Direction face) {
         Vector3f center = new Vector3f(0.5F, 0.5F, 0.5F);
         Vector3f radius = new Vector3f((float) CORE_RADIUS, (float) CORE_RADIUS, (float) CORE_RADIUS);
-        // The pipe texture's centre is a transparent bore, so a 12/16 face
-        // sampled from that window looks like a thin cage. Use the solid
-        // wood/iron bar instead so the housing reads as a bulky shell.
-        UvFaceData uvs = UvFaceData.from16(0, 4, 16, 5);
+        UvFaceData uvs = UvFaceData.from16(3, 3, 13, 13);
         MutableQuad quad = ModelUtil.createFace(face, center, radius, uvs);
         quad.setDiffuse(quad.normalvf());
         MutableQuad[] both = new MutableQuad[] {quad, null};
@@ -225,11 +222,11 @@ public final class EngineeredPipeGeometry {
         float plane = 0.5F + axisStep(side) * core;
         List<MutableQuad> list = new ArrayList<>(8);
         // Four strips around the 8/16 opening. UVs use the outer 2 pixels of the 12x12 face.
-        UvFaceData solid = UvFaceData.from16(0, 4, 16, 5);
-        addRingStrip(list, side, plane, stripCenter(side, 0, arm + lip / 2.0F), stripRadius(side, 0, lip, core * 2), solid);
-        addRingStrip(list, side, plane, stripCenter(side, 1, arm + lip / 2.0F), stripRadius(side, 1, lip, core * 2), solid);
-        addRingStrip(list, side, plane, stripCenter(side, 2, arm + lip / 2.0F), stripRadius(side, 2, lip, arm * 2), solid);
-        addRingStrip(list, side, plane, stripCenter(side, 3, arm + lip / 2.0F), stripRadius(side, 3, lip, arm * 2), solid);
+        // Outer 1px of the 10x10 housing face, 1:1 onto the 1/16 lip around the bore.
+        addRingStrip(list, side, plane, stripCenter(side, 0, arm + lip / 2.0F), stripRadius(side, 0, lip, core * 2), UvFaceData.from16(3, 3, 13, 4));
+        addRingStrip(list, side, plane, stripCenter(side, 1, arm + lip / 2.0F), stripRadius(side, 1, lip, core * 2), UvFaceData.from16(3, 12, 13, 13));
+        addRingStrip(list, side, plane, stripCenter(side, 2, arm + lip / 2.0F), stripRadius(side, 2, lip, arm * 2), UvFaceData.from16(3, 4, 4, 12));
+        addRingStrip(list, side, plane, stripCenter(side, 3, arm + lip / 2.0F), stripRadius(side, 3, lip, arm * 2), UvFaceData.from16(12, 4, 13, 12));
         return list;
     }
 
@@ -372,6 +369,15 @@ public final class EngineeredPipeGeometry {
         }
     }
 
+    public static Identifier housingId(PipeDefinition def) {
+        return def == EngineeredPipes.DEFINITION_FLUID ? HOUSING_FLUID : HOUSING_ITEM;
+    }
+
+    private static TextureAtlasSprite housingSprite(PipeDefinition def) {
+        TextureAtlasSprite sprite = RenderCompat.blockSprites().apply(housingId(def));
+        return sprite != null ? sprite : RenderCompat.blockSprites().apply(MissingTextureAtlasSprite.getLocation());
+    }
+
     private static TextureAtlasSprite borderSprite(PipeBaseCutoutKey key) {
         if (key.colour == null) {
             return null;
@@ -384,11 +390,4 @@ public final class EngineeredPipeGeometry {
             : null;
     }
 
-    private static TextureAtlasSprite sprite(TextureAtlasSprite[] array, PipeFaceTex tex, int spriteIndex) {
-        int index = tex.getTexture(spriteIndex);
-        if (array != null && index >= 0 && index < array.length) {
-            return array[index];
-        }
-        return RenderCompat.blockSprites().apply(MissingTextureAtlasSprite.getLocation());
-    }
 }
