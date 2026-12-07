@@ -12,5 +12,9 @@
   "block.chonk_recipes.flint_block": "Block of Flint",
   "item.chonk_recipes.electric_chonk_wrench": "Electric Chonk Wrench",
   "item.chonk_recipes.electric_chonk_wrench.tooltip.rotate": "Right-click to rotate IC2 and BuildCraft machines",
-  "item.chonk_recipes.electric_chonk_wrench.tooltip.mine": "Mine an IC2 machine to pick it up without breaking it. Uses EU instead of durability."
+  "item.chonk_recipes.electric_chonk_wrench.tooltip.mine": "Mine an IC2 machine to pick it up without breaking it. Uses EU instead of durability.",
+  "pipe.chonk_recipes.obsidian_diamond_item": "Obsidian Diamond Pipe",
+  "tip.pipe.chonk_recipes.obsidian_diamond_item": "Obsidian pipe that only picks up the items you choose. Right-click to set the filter. An empty filter picks up everything.",
+  "gui.chonk_recipes.obsidian_diamond_pipe.title": "Obsidian Diamond Pipe",
+  "gui.chonk_recipes.obsidian_diamond_pipe.hint": "Empty = pick up all"
 }

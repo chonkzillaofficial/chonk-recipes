@@ -116,6 +116,13 @@ public class ChonkRecipes {
             EXPERIENCE_STILL_ITEM = ITEMS.registerSimpleBlockItem(EXPERIENCE_STILL);
             NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ExperienceStillEvents::onBlockDrops);
         }
+        // Soft dependency: the Obsidian Diamond Pipe is a BuildCraft pipe, so only touch BuildCraft classes when it is here.
+        if (ModList.get().isLoaded("buildcrafttransport")) {
+            com.chonkzilla.chonkrecipes.bc.ObsidianDiamondPipes.init(modEventBus);
+            if (FMLEnvironment.getDist() == Dist.CLIENT) {
+                modEventBus.addListener(com.chonkzilla.chonkrecipes.bc.ObsidianDiamondClient::registerScreens);
+            }
+        }
         modContainer.registerConfig(ModConfig.Type.SYNCED, ChonkRecipesConfig.SPEC);
         BLOCKS.register(modEventBus);
         BLOCK_ENTITY_TYPES.register(modEventBus);

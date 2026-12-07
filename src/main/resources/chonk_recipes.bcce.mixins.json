@@ -4,7 +4,9 @@
   "package": "com.chonkzilla.chonkrecipes.mixin.bcce",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "PipeBehaviourWoodDiamondMixin"
+    "PipeBehaviourWoodDiamondMixin",
+    "PipeFlowForgeEnergyMixin",
+    "PipeFlowPowerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

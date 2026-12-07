@@ -1,0 +1,8 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:pipes/obsidian_diamond_item"
+    }
+  ]
+}

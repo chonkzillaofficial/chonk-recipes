@@ -51,6 +51,7 @@ neoForge {
             client()
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            jvmArguments.add('-Xmx5G')
         }
 
         server {
@@ -118,6 +119,7 @@ dependencies {
     localRuntime files('libs/sophisticatedcore-26.3-1.5.42.2499.jar')
     localRuntime files('libs/sophisticatedbackpacks-26.3-3.26.23.2266.jar')
     localRuntime files('libs/ic2r-neoforge-26.3.11.jar')
+    localRuntime files('libs/BuildCraft-Community-Edition-8.0.31-26.3-neoforge.jar')
     compileOnly files('libs/ic2r-neoforge-26.3.11.jar')
     compileOnly files('libs/BuildCraft-Community-Edition-8.0.31-26.3-neoforge.jar')
 
