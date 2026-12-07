@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "chonk_recipes:mossy_reinforced_stone_bricks",
+  "result": {
+    "id": "chonk_recipes:mossy_reinforced_stone_bricks_wall"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "chonk_recipes:reinforced_stone_stairs",
+    "chonk_recipes:smooth_reinforced_stone_stairs",
+    "chonk_recipes:polished_reinforced_stone_stairs",
+    "chonk_recipes:reinforced_stone_bricks_stairs",
+    "chonk_recipes:mossy_reinforced_stone_bricks_stairs",
+    "chonk_recipes:reinforced_stone_tiles_stairs"
+  ]
+}

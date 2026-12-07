@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "chonk_recipes:reinforced_stone_tiles",
+  "result": {
+    "id": "chonk_recipes:reinforced_stone_tiles_stairs"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "chonk_recipes:reinforced_stone_bricks",
+    "minecraft:moss_block"
+  ],
+  "result": {
+    "id": "chonk_recipes:mossy_reinforced_stone_bricks",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "ic2r:reinforced_glass",
+    "X": "minecraft:pink_dye"
+  },
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "result": {
+    "count": 8,
+    "id": "chonk_recipes:pink_reinforced_glass"
+  },
+  "group": "chonk_reinforced_stained_glass"
+}

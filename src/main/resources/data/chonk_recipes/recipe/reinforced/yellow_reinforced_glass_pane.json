@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": "chonk_recipes:yellow_reinforced_glass"
+  },
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "result": {
+    "count": 16,
+    "id": "chonk_recipes:yellow_reinforced_glass_pane"
+  },
+  "group": "chonk_reinforced_stained_glass_pane"
+}

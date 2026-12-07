@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "chonk_recipes:block/reinforced_stone_bricks_slab"
+    },
+    "type=double": {
+      "model": "chonk_recipes:block/reinforced_stone_bricks"
+    },
+    "type=top": {
+      "model": "chonk_recipes:block/reinforced_stone_bricks_slab_top"
+    }
+  }
+}

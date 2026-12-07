@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "chonk_recipes:smooth_reinforced_stone",
+  "result": {
+    "id": "chonk_recipes:smooth_reinforced_stone_slab",
+    "count": 2
+  }
+}

@@ -33,3 +33,11 @@ Only versions published on CurseForge are tagged releases. Everything under
   copper allowlist.
 - Dev-only test harnesses (`runChestTest`, `runFacadeTest`, `runLoadTest`); the
   `test/` classes are excluded from the production jar.
+
+### Reinforced stone and glass variants (1.1.16-dev line)
+
+- Reinforced stone: stairs, slabs, and walls, plus smooth, polished, brick,
+  cracked, chiseled, mossy, and tile variants with their own stairs/slabs/walls,
+  all with vanilla-style crafting and stonecutter recipes.
+- Reinforced glass in all 16 colours, with matching panes.
+- Blocks keep IC2's blast resistance.

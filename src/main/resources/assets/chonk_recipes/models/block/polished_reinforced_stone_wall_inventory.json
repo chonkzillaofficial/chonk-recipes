@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "chonk_recipes:block/polished_reinforced_stone"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "ic2r:block/resource/reinforced_stone"
+  }
+}

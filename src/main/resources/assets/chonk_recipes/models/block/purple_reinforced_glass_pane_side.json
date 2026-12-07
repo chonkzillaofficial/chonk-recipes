@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/template_glass_pane_side",
+  "textures": {
+    "pane": {
+      "force_translucent": true,
+      "sprite": "chonk_recipes:block/purple_reinforced_glass"
+    },
+    "edge": {
+      "force_translucent": true,
+      "sprite": "chonk_recipes:block/purple_reinforced_glass_pane_top"
+    }
+  }
+}

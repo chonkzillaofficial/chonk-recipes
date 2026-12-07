@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "ic2r:reinforced_stone",
+  "result": {
+    "id": "chonk_recipes:mossy_reinforced_stone_bricks_slab",
+    "count": 2
+  }
+}

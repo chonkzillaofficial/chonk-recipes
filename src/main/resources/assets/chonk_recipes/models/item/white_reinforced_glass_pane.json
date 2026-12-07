@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "chonk_recipes:block/white_reinforced_glass"
+  }
+}

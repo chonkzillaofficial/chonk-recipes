@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": "chonk_recipes:reinforced_glass_pane",
+    "X": "minecraft:lime_dye"
+  },
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "result": {
+    "count": 8,
+    "id": "chonk_recipes:lime_reinforced_glass_pane"
+  },
+  "group": "chonk_reinforced_stained_glass_pane"
+}

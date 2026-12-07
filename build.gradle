@@ -49,6 +49,9 @@ neoForge {
     runs {
         client {
             client()
+            if (System.getenv('CHONK_QUICKPLAY')) {
+                programArguments.addAll('--quickPlaySingleplayer', System.getenv('CHONK_QUICKPLAY'), '--width', '1920', '--height', '1080')
+            }
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             jvmArguments.add('-Xmx5G')
@@ -77,6 +80,27 @@ neoForge {
             programArgument '--nogui'
             gameDirectory = project.file('run-facade-test')
             systemProperty 'chonk.test', 'facade'
+            jvmArguments.add('-Xmx2G')
+        }
+
+        // Dedicated-server harness for the reinforced stone/glass variants (registry, recipes, loot, tags, stats).
+        // Invoke: ./gradlew runReinforcedTest
+        reinforcedTest {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-reinforced-test')
+            systemProperty 'chonk.test', 'reinforced'
+            systemProperty 'chonk.manifest', project.file('reinforced-manifest.json').absolutePath
+            jvmArguments.add('-Xmx2G')
+        }
+
+        // Builds a flat showcase world of every reinforced block (for client screenshots). Invoke: ./gradlew runShowcaseBuild
+        showcaseBuild {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-showcase')
+            systemProperty 'chonk.test', 'showcase'
+            systemProperty 'chonk.manifest', project.file('reinforced-manifest.json').absolutePath
             jvmArguments.add('-Xmx2G')
         }
 

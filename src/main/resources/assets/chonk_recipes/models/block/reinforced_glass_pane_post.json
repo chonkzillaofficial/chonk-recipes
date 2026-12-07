@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_post",
+  "textures": {
+    "pane": "ic2r:block/reinforced_glass",
+    "edge": "chonk_recipes:block/reinforced_glass_pane_top"
+  }
+}

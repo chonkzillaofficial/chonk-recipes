@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "chonk_recipes:polished_reinforced_stone",
+  "result": {
+    "id": "chonk_recipes:polished_reinforced_stone_wall"
+  }
+}

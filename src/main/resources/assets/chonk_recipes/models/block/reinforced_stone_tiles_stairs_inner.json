@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "chonk_recipes:block/reinforced_stone_tiles",
+    "side": "chonk_recipes:block/reinforced_stone_tiles",
+    "top": "chonk_recipes:block/reinforced_stone_tiles"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": {
+      "force_translucent": true,
+      "sprite": "chonk_recipes:block/brown_reinforced_glass"
+    }
+  }
+}

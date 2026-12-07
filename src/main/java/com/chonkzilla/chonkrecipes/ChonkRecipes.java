@@ -124,6 +124,7 @@ public class ChonkRecipes {
             }
         }
         modContainer.registerConfig(ModConfig.Type.SYNCED, ChonkRecipesConfig.SPEC);
+        com.chonkzilla.chonkrecipes.block.ReinforcedBlocks.init(BLOCKS, ITEMS);
         BLOCKS.register(modEventBus);
         BLOCK_ENTITY_TYPES.register(modEventBus);
         ITEMS.register(modEventBus);
@@ -146,6 +147,7 @@ public class ChonkRecipes {
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(FLINT_BLOCK_ITEM);
+            com.chonkzilla.chonkrecipes.block.ReinforcedBlocks.ITEMS.values().forEach(event::accept);
         }
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(RAIN_COLLECTOR_ITEM);

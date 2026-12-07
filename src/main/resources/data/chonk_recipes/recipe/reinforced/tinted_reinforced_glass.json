@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "G": "ic2r:reinforced_glass",
+    "S": "minecraft:amethyst_shard"
+  },
+  "pattern": [
+    " S ",
+    "SGS",
+    " S "
+  ],
+  "result": {
+    "count": 2,
+    "id": "chonk_recipes:tinted_reinforced_glass"
+  }
+}

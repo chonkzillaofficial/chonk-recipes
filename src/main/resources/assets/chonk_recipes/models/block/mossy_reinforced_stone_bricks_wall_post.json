@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_wall_post",
+  "textures": {
+    "wall": "chonk_recipes:block/mossy_reinforced_stone_bricks"
+  }
+}

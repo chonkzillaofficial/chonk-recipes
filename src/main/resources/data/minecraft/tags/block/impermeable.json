@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "chonk_recipes:tinted_reinforced_glass",
+    "chonk_recipes:white_reinforced_glass",
+    "chonk_recipes:orange_reinforced_glass",
+    "chonk_recipes:magenta_reinforced_glass",
+    "chonk_recipes:light_blue_reinforced_glass",
+    "chonk_recipes:yellow_reinforced_glass",
+    "chonk_recipes:lime_reinforced_glass",
+    "chonk_recipes:pink_reinforced_glass",
+    "chonk_recipes:gray_reinforced_glass",
+    "chonk_recipes:light_gray_reinforced_glass",
+    "chonk_recipes:cyan_reinforced_glass",
+    "chonk_recipes:purple_reinforced_glass",
+    "chonk_recipes:blue_reinforced_glass",
+    "chonk_recipes:brown_reinforced_glass",
+    "chonk_recipes:green_reinforced_glass",
+    "chonk_recipes:red_reinforced_glass",
+    "chonk_recipes:black_reinforced_glass"
+  ]
+}
