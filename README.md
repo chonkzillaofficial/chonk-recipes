@@ -4,7 +4,7 @@ A Minecraft 26.3 NeoForge addon for **IndustrialCraft 2: Refactored** and **Buil
 
 This is an addon, not a replacement. You still need IndustrialCraft 2: Refactored. BuildCraft, Sophisticated Backpacks, and Sophisticated Core unlock extra features but are not required for the IC2 recipes.
 
-Current release: **1.1.14**. The in-game / mods-menu display name is **Chonk Recipes & Addons**. The mod id remains `chonk_recipes`.
+Latest published release: **1.1.13** (CurseForge). This `dev` branch holds unreleased work through **1.1.20-dev**; see [`CHANGELOG.md`](CHANGELOG.md). The in-game / mods-menu display name is **Chonk Recipes & Addons**. The mod id remains `chonk_recipes`.
 
 ## Features
 
@@ -50,14 +50,15 @@ One mid-game wrench that works on both IndustrialCraft 2: Refactored machines an
 - Mining an IC2 machine with it gives IC2's usual lossless wrench drops, at a cost of 1 durability.
 - Durability is twice the IC2 bronze wrench (240 on IC2R 26.3.11, whose bronze wrench is 120). The per-use cost is still 1.
 - It can take Unbreaking (enchanting table or anvil) and Mending (anvil / treasure). Those are the only vanilla enchantments whose `supported_items` is `#minecraft:enchantable/durability`. Curse of Vanishing also applies on the anvil because `#minecraft:enchantable/vanishing` includes that durability tag. Efficiency, Silk Touch, Fortune, and Sharpness will not apply.
-- Crafted from an **undamaged** IC2 bronze wrench, a BuildCraft wrench, and an iron gear, when both mods are installed. A damaged IC2 wrench will not match the recipe.
+- Crafted from an IC2 bronze wrench, a BuildCraft wrench, and an iron gear, when both mods are installed. A damaged IC2 wrench is accepted and consumed; the result is still a new 240-durability wrench. The recipe uses IC2R's shapeless type so it shows in JEI.
+- Sneak + right-click removes a BuildCraft pipe facade from the clicked face and returns it (1 durability). It refuses to rotate a connected double chest. It is also in the `#c:tools/wrench` tag, so Applied Energistics 2 and other mods accept it as a wrench.
 - When you hold the Chonk Wrench and look at an IC2 machine, the same face/rotation grid overlay as the IC2 bronze wrench is shown.
 
 ### Electric Chonk Wrench
 
 An electric version (`chonk_recipes:electric_chonk_wrench`) that does everything the Chonk Wrench does, but spends EU instead of durability. It matches IC2's electric wrench: 12,000 EU capacity, tier 1, 250 EU/t transfer, and 100 EU per lossless machine dismantle. Rotate is free. It charges in a BatBox, MFE, and other IC2 chargers, shows a charge bar, and is in the `#ic2r:wrenches` and `#c:tools/wrench` tags. It is not enchantable (no enchanting table, no anvil books), the same as IC2's electric wrench.
 
-Crafted shapeless from an undamaged Chonk Wrench and an IC2 small power unit, which is the same upgrade IC2 uses for its own electric wrench. A damaged Chonk Wrench will not match.
+Crafted shapeless from a Chonk Wrench and an IC2 small power unit, which is the same upgrade IC2 uses for its own electric wrench (leftover EU in the power unit carries over). A damaged Chonk Wrench is accepted. Shows in JEI.
 
 ### Rain Collector
 
@@ -76,9 +77,18 @@ A glass-windowed tank that sits against any side of a BuildCraft quarry. When th
 - Fluid pipes can drain any side. Right-click with an empty bucket for a Bucket of Experience. Sneak-right-click with an empty hand to take the XP yourself.
 - Only registered when Sophisticated Core is installed. The recipe also needs BuildCraft Core and Factory.
 
+### Reinforced stone and glass variants
+
+Stairs, slabs, and walls for reinforced stone, plus smooth, polished, brick, cracked, chiseled, mossy, and tile variants, and 16 colours of reinforced glass with matching panes. They keep IC2's blast resistance and use vanilla-style crafting and stonecutter recipes. IC2R's reinforced blocks and foam, and these variants, also stop rain, snow, and lightning like a normal roof.
+
+### BuildCraft pipes
+
+- **Obsidian Diamond Pipe:** an obsidian pipe with a 9-slot whitelist/blacklist filter for what it picks up.
+- **Engineered Wooden Extraction Pipe** (item and fluid): behaves like a wooden pipe with four redstone engines built in, with no engines needed. Right-click opens an Extraction ON/OFF button; new pipes start OFF. Recipe: engines in the corners, iron gears on the edges, a wooden pipe in the centre.
+
 ### Flashlight Upgrade
 
-A Sophisticated Backpacks upgrade that shines a smooth dynamic light around you when it is installed in a worn or held backpack and toggled on. Strength is 15 at the source and falls off over about 7.75 blocks. Toggle it with the backpack's existing upgrade switch or upgrade keybinds. Only one flashlight can be installed in a given backpack. Other players see the light only if they also have this mod.
+A Sophisticated Backpacks upgrade (tagged so it fits upgrade slots) that shines a smooth dynamic light around you when it is installed in a worn or held backpack and toggled on. Strength is 15 at the source and falls off over about 7.75 blocks. Toggle it with the backpack's existing upgrade switch or upgrade keybinds. Only one flashlight can be installed in a given backpack. Other players see the light only if they also have this mod.
 
 ### Extra processing recipes
 
@@ -90,6 +100,8 @@ A Sophisticated Backpacks upgrade that shines a smooth dynamic light around you 
 
 - **Ore Washing overflow:** extra tiny dusts that do not fit in the plant's three output slots are inserted into an adjacent inventory (the block above first), and only a remainder that does not fit is dropped.
 - **Round Robin skip:** optional, default on. BuildCraft diamond wooden item pipes in Round Robin mode skip a missing filter item instead of waiting forever. Toggle `roundRobinSkipMissing` in `config/chonk_recipes-synced.toml`.
+- **BuildCraft CE 8.0.31 fixes:** void fluid pipes delete fluid, stacked tanks draw their fluid at the bottom, and FE/Kinesis extraction pipes no longer double-count flow. These were also sent upstream and can be dropped once a BuildCraft release containing them is the minimum version.
+- **Experience Still without Sophisticated Core:** the loot table no longer breaks world load when Sophisticated Core is missing.
 - **IC2 energy-storage armor slots:** in BatBox, MFE, CESU, and MFSU GUIs you can put armor back into the armor row. This works around a 26.3 equipment-slot check in IC2R 26.3.11.
 
 ## Requirements
@@ -119,7 +131,9 @@ You need **JDK 25** (Minecraft 26.3 ships Java 25) and this repository.
    ./gradlew build
    ```
 
-3. The production jar is written to `build/libs/chonk_recipes-1.1.14.jar`.
+3. The production jar is written to `build/libs/chonk_recipes-<mod_version>.jar`.
+
+Dev-only test harnesses (`./gradlew runLoadTest`, `runFacadeTest`, and others) live under `src/main/java/.../test/` and are excluded from the production jar. They need a `run-ii-test/mods` folder with Applied Energistics 2 and GuideME for `runLoadTest`; those folders are not committed.
 
 ## Credits
 
