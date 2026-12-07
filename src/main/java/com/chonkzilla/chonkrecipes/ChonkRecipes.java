@@ -21,7 +21,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -124,7 +123,6 @@ public class ChonkRecipes {
                 modEventBus.addListener(com.chonkzilla.chonkrecipes.bc.ObsidianDiamondClient::registerScreens);
             }
         }
-        modContainer.registerConfig(ModConfig.Type.SYNCED, ChonkRecipesConfig.SPEC);
         com.chonkzilla.chonkrecipes.block.ReinforcedBlocks.init(BLOCKS, ITEMS);
         BLOCKS.register(modEventBus);
         BLOCK_ENTITY_TYPES.register(modEventBus);

@@ -4,7 +4,6 @@
   "package": "com.chonkzilla.chonkrecipes.mixin.bcce",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "PipeBehaviourWoodDiamondMixin",
     "PipeApiFluidInfoMixin",
     "BlockPipeHolderShapeMixin"
   ],

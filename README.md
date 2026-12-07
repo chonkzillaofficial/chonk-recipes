@@ -99,7 +99,7 @@ A Sophisticated Backpacks upgrade (tagged so it fits upgrade slots) that shines 
 ### Quality-of-life fixes
 
 - **Ore Washing overflow:** extra tiny dusts that do not fit in the plant's three output slots are inserted into an adjacent inventory (the block above first), and only a remainder that does not fit is dropped.
-- **Round Robin skip:** optional, default on. BuildCraft diamond wooden item pipes in Round Robin mode skip a missing filter item instead of waiting forever. Toggle `roundRobinSkipMissing` in `config/chonk_recipes-synced.toml`.
+- **Round Robin skip and waxed copper facades:** these now come from BuildCraft 8.0.33 itself (upstream #90 and #91). The Chonk mixins and the `roundRobinSkipMissing` config were removed.
 - **BuildCraft CE 8.0.32 compatibility:** the void fluid pipe, stacked tank, and FE/Kinesis extraction-pipe fixes now come from BuildCraft 8.0.32 itself. The Chonk mixins for those bugs were removed because they crash on 8.0.32.
 - **Experience Still without Sophisticated Core:** the loot table no longer breaks world load when Sophisticated Core is missing.
 - **IC2 energy-storage armor slots:** in BatBox, MFE, CESU, and MFSU GUIs you can put armor back into the armor row. This works around a 26.3 equipment-slot check in IC2R 26.3.11.
@@ -114,7 +114,7 @@ A Sophisticated Backpacks upgrade (tagged so it fits upgrade slots) that shines 
 
 **Optional**
 
-- BuildCraft Community Edition 8.0.32 or newer — Chonk Wrench (full use and recipe), Experience Still quarry capture, Round Robin skip, Engineered Wooden Extraction Pipes, and some recipes
+- BuildCraft Community Edition 8.0.33 or newer — Chonk Wrench (full use and recipe), Experience Still quarry capture, Engineered Wooden Extraction Pipes, and some recipes
 - Sophisticated Backpacks 3.26.23 or newer — Flashlight Upgrade
 - Sophisticated Core 1.5.42 or newer — Experience Still
 

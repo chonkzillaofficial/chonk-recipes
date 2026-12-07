@@ -102,6 +102,12 @@ Only versions published on CurseForge are tagged releases. Everything under
   fixes now ship in BuildCraft itself: `PipeFlowForgeEnergyMixin` and
   `PipeFlowPowerMixin` (FE/Kinesis extraction-pipe flow, upstream #88),
   `PipeFlowFluidsMixin` (void fluid pipe, upstream #87), and `RenderTankMixin`
-  (stacked tank rendering, upstream #86). Minimum BuildCraft version is now
-  8.0.32. The Wood Diamond round-robin, waxed copper facade, quarry XP, and
-  engineered-pipe mixins are unchanged.
+  (stacked tank rendering, upstream #86).
+
+### BuildCraft 8.0.33 compatibility (1.1.20-dev, apply after 8.0.33 ships #90 and #91)
+
+- Dropped `PipeBehaviourWoodDiamondMixin` (diamond wood round-robin skip,
+  upstream #90) and the waxed copper facade mixins `FacadeStateManagerMixin`
+  and `FacadePersistentCacheMixin` (upstream #91). Removed the now-unused
+  `roundRobinSkipMissing` synced config. Minimum BuildCraft version is 8.0.33.
+  The quarry XP hook and engineered-pipe mixins are unchanged.
