@@ -5,14 +5,10 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "PipeBehaviourWoodDiamondMixin",
-    "PipeFlowForgeEnergyMixin",
-    "PipeFlowPowerMixin",
-    "PipeFlowFluidsMixin",
     "PipeApiFluidInfoMixin",
     "BlockPipeHolderShapeMixin"
   ],
   "client": [
-    "RenderTankMixin",
     "PipeBaseModelGenStandardMixin"
   ],
   "injectors": {

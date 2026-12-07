@@ -253,9 +253,9 @@ dependencies {
         localRuntime files('libs/sophisticatedbackpacks-26.3-3.26.23.2266.jar')
     }
     localRuntime files('libs/ic2r-neoforge-26.3.11.jar')
-    localRuntime files('libs/BuildCraft-Community-Edition-8.0.31-26.3-neoforge.jar')
+    localRuntime files('libs/BuildCraft-Community-Edition-8.0.32+26.3+neoforge.jar')
     compileOnly files('libs/ic2r-neoforge-26.3.11.jar')
-    compileOnly files('libs/BuildCraft-Community-Edition-8.0.31-26.3-neoforge.jar')
+    compileOnly files('libs/BuildCraft-Community-Edition-8.0.32+26.3+neoforge.jar')
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

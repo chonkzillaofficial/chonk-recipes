@@ -71,7 +71,7 @@ requiredMods=["buildcraftsilicon"]
 [[dependencies.${mod_id}]]
     modId="buildcrafttransport"
     type="optional"
-    versionRange="[8.0.31,)"
+    versionRange="[8.0.32,)"
     ordering="AFTER"
     side="BOTH"
     reason="Optional: diamond wooden item pipes can skip missing Round Robin filter items, and the Obsidian Diamond Pipe is a BuildCraft pipe (it has to register after BuildCraft Transport)."
@@ -79,7 +79,7 @@ requiredMods=["buildcraftsilicon"]
 [[dependencies.${mod_id}]]
     modId="buildcraftbuilders"
     type="optional"
-    versionRange="[8.0.31,)"
+    versionRange="[8.0.32,)"
     ordering="NONE"
     side="BOTH"
     reason="Optional mixin: Experience Still captures XP from an adjacent BuildCraft quarry."
@@ -87,14 +87,14 @@ requiredMods=["buildcraftsilicon"]
 [[dependencies.${mod_id}]]
     modId="buildcraftcore"
     type="optional"
-    versionRange="[8.0.31,)"
+    versionRange="[8.0.32,)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="buildcraftfactory"
     type="optional"
-    versionRange="[8.0.31,)"
+    versionRange="[8.0.32,)"
     ordering="NONE"
     side="BOTH"
     reason="The Experience Still recipe uses the BuildCraft tank and gear items."
@@ -102,7 +102,7 @@ requiredMods=["buildcraftsilicon"]
 [[dependencies.${mod_id}]]
     modId="buildcraftlib"
     type="optional"
-    versionRange="[8.0.31,)"
+    versionRange="[8.0.32,)"
     ordering="NONE"
     side="BOTH"
     reason="The Chonk Wrench implements BuildCraft's IToolWrench and calls BC rotate when this library is present."

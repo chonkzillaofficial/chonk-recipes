@@ -10,7 +10,7 @@ Required to compile:
 
 Optional features (still needed on the compile classpath with the current build script):
 
-- `BuildCraft-Community-Edition-8.0.31-26.3-neoforge.jar` — [BuildCraft Community Edition](https://www.curseforge.com/minecraft/mc-mods/buildcraft-community-edition)
+- `BuildCraft-Community-Edition-8.0.32+26.3+neoforge.jar` — [BuildCraft Community Edition](https://www.curseforge.com/minecraft/mc-mods/buildcraft-community-edition) 8.0.32 or newer (26.3 NeoForge). Also published on [GitHub Releases](https://github.com/BCCE-team/BuildCraft/releases) and [Modrinth](https://modrinth.com/mod/buildcraft-community-edition/versions).
 - `sophisticatedcore-26.3-1.5.42.2499.jar` — [Sophisticated Core](https://www.curseforge.com/minecraft/mc-mods/sophisticated-core)
 - `sophisticatedbackpacks-26.3-3.26.23.2266.jar` — [Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks)
 

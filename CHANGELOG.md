@@ -95,3 +95,13 @@ Only versions published on CurseForge are tagged releases. Everything under
   is saved with the world. New pipes start with extraction OFF.
 - Recipe: redstone engines in the corners, iron gears on the edges, a wooden
   pipe in the centre.
+
+### BuildCraft 8.0.32 compatibility (1.1.20-dev)
+
+- Dropped the four Chonk mixins that crash on BuildCraft CE 8.0.32 because those
+  fixes now ship in BuildCraft itself: `PipeFlowForgeEnergyMixin` and
+  `PipeFlowPowerMixin` (FE/Kinesis extraction-pipe flow, upstream #88),
+  `PipeFlowFluidsMixin` (void fluid pipe, upstream #87), and `RenderTankMixin`
+  (stacked tank rendering, upstream #86). Minimum BuildCraft version is now
+  8.0.32. The Wood Diamond round-robin, waxed copper facade, quarry XP, and
+  engineered-pipe mixins are unchanged.
