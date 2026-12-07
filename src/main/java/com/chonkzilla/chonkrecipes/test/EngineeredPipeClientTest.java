@@ -221,14 +221,16 @@ public final class EngineeredPipeClientTest {
                 }
             }
             placePipe(pipePos, new ItemStack(EngineeredPipes.ITEM.get()));
-            placePipe(o.offset(0, 1, 0), new ItemStack(BCTransportItems.PIPE_ITEM_COBBLE.get()));
-            level().setBlock(o.offset(1, 1, 0), Blocks.CHEST.defaultBlockState(), 3);
+            placePipe(o.offset(0, 1, 0), new ItemStack(BCTransportItems.PIPE_ITEM_WOOD.get()));
+            placePipe(o.offset(1, 1, 0), new ItemStack(BCTransportItems.PIPE_ITEM_COBBLE.get()));
+            level().setBlock(o.offset(2, 1, 0), Blocks.CHEST.defaultBlockState(), 3);
             BlockPos tankPos = o.offset(-2, 1, 2);
             fluidPipePos = o.offset(-1, 1, 2);
             level().setBlock(tankPos, BCFactoryBlocks.TANK_BLOCK.get().defaultBlockState(), 3);
             placePipe(fluidPipePos, new ItemStack(EngineeredPipes.FLUID.get()));
-            placePipe(o.offset(0, 1, 2), new ItemStack(BCTransportItems.PIPE_FLUID_COBBLE.get()));
-            for (BlockPos q : new BlockPos[] {pipePos, o.offset(0, 1, 0), fluidPipePos, o.offset(0, 1, 2)}) {
+            placePipe(o.offset(0, 1, 2), new ItemStack(BCTransportItems.PIPE_FLUID_WOOD.get()));
+            placePipe(o.offset(1, 1, 2), new ItemStack(BCTransportItems.PIPE_FLUID_COBBLE.get()));
+            for (BlockPos q : new BlockPos[] {pipePos, o.offset(0, 1, 0), o.offset(1, 1, 0), fluidPipePos, o.offset(0, 1, 2), o.offset(1, 1, 2)}) {
                 if (level().getBlockEntity(q) instanceof TilePipeHolder t) {
                     t.neighbourBlockChanged(level().getBlockState(q), q, false);
                 }
@@ -306,5 +308,9 @@ public final class EngineeredPipeClientTest {
             boolean ok = mc().gui.screen() instanceof EngineeredPipeScreen;
             return (ok ? "PASS" : "FAIL") + " fluid pipe gui opens";
         }));
+        steps.add(new Step("bulk compare", () -> {
+            mc().player.closeContainer();
+            server(() -> sp().teleportTo(level(), pipePos.getX() + 0.2, pipePos.getY() + 2.15, pipePos.getZ() + 3.35, Set.of(), 195f, 32f, false));
+        }, 40, "engpipe_6_bulk_compare.png", () -> "PASS bulky pipe photographed next to a regular wooden pipe"));
     }
 }

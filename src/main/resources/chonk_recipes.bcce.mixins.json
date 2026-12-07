@@ -8,10 +8,12 @@
     "PipeFlowForgeEnergyMixin",
     "PipeFlowPowerMixin",
     "PipeFlowFluidsMixin",
-    "PipeApiFluidInfoMixin"
+    "PipeApiFluidInfoMixin",
+    "BlockPipeHolderShapeMixin"
   ],
   "client": [
-    "RenderTankMixin"
+    "RenderTankMixin",
+    "PipeBaseModelGenStandardMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -34,6 +34,8 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
@@ -200,7 +202,29 @@ public final class EngineeredPipeTest {
                 check(copy.isEnabled(), r.name + "_nbt_keeps_on", "nbt=" + nbt);
             }
         }
+
+        for (Rig r : rigs) {
+            if (r.name.equals("item_engineered") || r.name.equals("fluid_engineered")) {
+                checkBulkyCollision(w, r, true);
+            }
+            if (r.name.equals("item_4engines") || r.name.equals("fluid_4engines")) {
+                checkBulkyCollision(w, r, false);
+            }
+        }
         srv.tickRateManager().requestGameToSprint(TOTAL_TICKS + 200);
+    }
+
+    static void checkBulkyCollision(ServerLevel w, Rig r, boolean bulky) {
+        VoxelShape shape = w.getBlockState(r.pipePos).getCollisionShape(w, r.pipePos);
+        AABB box = shape.bounds();
+        // Rigs connect west-east, so Y and Z show the cross-section.
+        if (bulky) {
+            check(box.minY <= 0.126 && box.maxY >= 0.874 && box.minZ <= 0.126 && box.maxZ >= 0.874,
+                r.name + "_bulky_collision", box.toString());
+        } else {
+            check(box.minY >= 0.24 && box.maxY <= 0.76 && box.minZ >= 0.24 && box.maxZ <= 0.76,
+                r.name + "_standard_collision", box.toString());
+        }
     }
 
     static Rig buildRig(ServerLevel w, FakePlayer placer, String name, boolean fluid, int index, boolean engineered) throws Exception {

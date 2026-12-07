@@ -72,4 +72,9 @@ public final class EngineeredPipes {
         }
         return builder.define();
     }
+
+    /** True for the item or fluid Engineered Wooden Extraction Pipe. */
+    public static boolean isEngineered(PipeDefinition def) {
+        return def != null && (def == DEFINITION_ITEM || def == DEFINITION_FLUID);
+    }
 }
