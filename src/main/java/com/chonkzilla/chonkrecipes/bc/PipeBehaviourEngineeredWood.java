@@ -1,15 +1,22 @@
 package com.chonkzilla.chonkrecipes.bc;
 
+import java.io.IOException;
+
 import buildcraft.lib.compat.NbtCompat;
 import buildcraft.lib.internal.core.EnumPipePart;
 import buildcraft.lib.misc.EntityUtil;
+import buildcraft.lib.net.BCNetworkSide;
+import buildcraft.lib.net.BCPacketContext;
 import buildcraft.transport.internal.IItemPluggable;
 import buildcraft.transport.internal.pipe.FluidAction;
 import buildcraft.transport.internal.pipe.IPipe;
+import buildcraft.transport.internal.pipe.IPipeHolder.PipeMessageReceiver;
+import buildcraft.transport.internal.pipe.PipeFaceTex;
 import buildcraft.transport.pipe.behaviour.PipeBehaviourWood;
 
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -43,6 +50,9 @@ public class PipeBehaviourEngineeredWood extends PipeBehaviourWood implements Me
      * engine settles at heatLevel ~0.8, so one stroke is 16 ticks with the pulse on tick 8.
      */
     public static final double ENGINE_PISTON_SPEED = 0.16 * 0.8 / 2;
+
+    /** BC model-key face tex when Extraction is on (index {@link EngineeredPipeGeometry#TEX_INDEX_ON}). */
+    private static final PipeFaceTex TEX_ON = PipeFaceTex.get(EngineeredPipeGeometry.TEX_INDEX_ON);
 
     public boolean enabled = false;
     private final long[] enginePower = new long[VIRTUAL_ENGINES];
@@ -89,6 +99,34 @@ public class PipeBehaviourEngineeredWood extends PipeBehaviourWood implements Me
                 resetEngines();
             }
             markDirty();
+            // Same path BC uses when a wooden pipe's facing (and thus clear/filled
+            // texture) changes: behaviour payload + client model refresh.
+            if (this.pipe != null && this.pipe.getHolder() != null
+                && this.pipe.getHolder().getPipeWorld() != null
+                && !this.pipe.getHolder().getPipeWorld().isClientSide()) {
+                this.pipe.getHolder().scheduleNetworkUpdate(PipeMessageReceiver.BEHAVIOUR);
+            }
+        }
+    }
+
+    @Override
+    public PipeFaceTex getTextureData(Direction face) {
+        return this.enabled ? TEX_ON : super.getTextureData(face);
+    }
+
+    @Override
+    public void writePayload(FriendlyByteBuf buffer, BCNetworkSide side) {
+        super.writePayload(buffer, side);
+        if (side == BCNetworkSide.SERVER) {
+            buffer.writeBoolean(this.enabled);
+        }
+    }
+
+    @Override
+    public void readPayload(FriendlyByteBuf buffer, BCNetworkSide side, BCPacketContext ctx) throws IOException {
+        super.readPayload(buffer, side, ctx);
+        if (side == BCNetworkSide.CLIENT) {
+            this.enabled = buffer.readBoolean();
         }
     }
 

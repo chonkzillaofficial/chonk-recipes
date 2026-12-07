@@ -36,7 +36,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * boxes are hardcoded at 8/16. This builds a 10/16 housing (about 20%
  * thicker than a regular pipe) and keeps 8/16 connections so joins stay flush.
  *
- * Housing sprites are 16x16 at {@link #HOUSING_ITEM} / {@link #HOUSING_FLUID}:
+ * Housing sprites are 16x16 at {@link #HOUSING_ITEM} / {@link #HOUSING_FLUID}
+ * (and {@link #HOUSING_ITEM_ON} / {@link #HOUSING_FLUID_ON} when Extraction is on):
  *   face  from16(3,3,13,13)  — 10x10, maps 1:1 onto each 10/16 housing face
  *   nipple from16(4,0,12,3) / (4,13,12,16) / (0,4,3,12) / (13,4,16,12)
  *     — 8x3, maps 1:1 onto each 8/16 x 3/16 connection
@@ -46,6 +47,12 @@ public final class EngineeredPipeGeometry {
         ChonkRecipes.MODID, "block/pipe/engineered_wood_housing");
     public static final Identifier HOUSING_FLUID = Identifier.fromNamespaceAndPath(
         ChonkRecipes.MODID, "block/pipe/engineered_wood_fluid_housing");
+    public static final Identifier HOUSING_ITEM_ON = Identifier.fromNamespaceAndPath(
+        ChonkRecipes.MODID, "block/pipe/engineered_wood_housing_on");
+    public static final Identifier HOUSING_FLUID_ON = Identifier.fromNamespaceAndPath(
+        ChonkRecipes.MODID, "block/pipe/engineered_wood_fluid_housing_on");
+    /** PipeFaceTex index used in the BC model key when Extraction is on. */
+    public static final int TEX_INDEX_ON = 2;
 
     /** Half-width of the housing (10/16 diameter). */
     public static final double CORE_RADIUS = 5.0 / 16.0;
@@ -141,7 +148,7 @@ public final class EngineeredPipeGeometry {
 
     public static List<BakedQuad> generateCutout(PipeBaseCutoutKey key) {
         List<MutableQuad> quads = new ArrayList<>();
-        TextureAtlasSprite housing = housingSprite(key.definition);
+        TextureAtlasSprite housing = housingSprite(key.definition, isOn(key));
         TextureAtlasSprite borderSprite = borderSprite(key);
         int argb = borderSprite == null ? -1 : (0xFF000000 | ColourUtil.getLightHex(key.colour));
         int borderR = argb >> 16 & 0xFF;
@@ -369,12 +376,25 @@ public final class EngineeredPipeGeometry {
         }
     }
 
-    public static Identifier housingId(PipeDefinition def) {
-        return def == EngineeredPipes.DEFINITION_FLUID ? HOUSING_FLUID : HOUSING_ITEM;
+    public static boolean isOn(PipeBaseCutoutKey key) {
+        return key != null && key.centerSprite != null
+            && key.centerSprite.getCount() > 0
+            && key.centerSprite.getTexture(0) == TEX_INDEX_ON;
     }
 
-    private static TextureAtlasSprite housingSprite(PipeDefinition def) {
-        TextureAtlasSprite sprite = RenderCompat.blockSprites().apply(housingId(def));
+    public static Identifier housingId(PipeDefinition def) {
+        return housingId(def, false);
+    }
+
+    public static Identifier housingId(PipeDefinition def, boolean on) {
+        if (def == EngineeredPipes.DEFINITION_FLUID) {
+            return on ? HOUSING_FLUID_ON : HOUSING_FLUID;
+        }
+        return on ? HOUSING_ITEM_ON : HOUSING_ITEM;
+    }
+
+    private static TextureAtlasSprite housingSprite(PipeDefinition def, boolean on) {
+        TextureAtlasSprite sprite = RenderCompat.blockSprites().apply(housingId(def, on));
         return sprite != null ? sprite : RenderCompat.blockSprites().apply(MissingTextureAtlasSprite.getLocation());
     }
 

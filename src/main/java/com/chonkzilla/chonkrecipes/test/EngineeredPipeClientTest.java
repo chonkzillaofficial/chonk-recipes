@@ -13,6 +13,7 @@ import com.chonkzilla.chonkrecipes.bc.EngineeredPipes;
 import com.chonkzilla.chonkrecipes.bc.PipeBehaviourEngineeredWood;
 
 import buildcraft.factory.BCFactoryBlocks;
+import buildcraft.lib.update.client.UpdateWarningScreen;
 import buildcraft.transport.BCTransportBlocks;
 import buildcraft.transport.BCTransportItems;
 import buildcraft.transport.tile.TilePipeHolder;
@@ -53,7 +54,7 @@ public final class EngineeredPipeClientTest {
     private static int stepIndex, wait, ticks, totalTicks;
     private static boolean started, finished;
     private static File dir;
-    private static BlockPos pipePos, fluidPipePos, chestPos;
+    private static BlockPos pipePos, offPipePos, fluidPipePos, offFluidPos, chestPos;
     private static int chestBefore;
 
     private static boolean enabled() {
@@ -86,15 +87,22 @@ public final class EngineeredPipeClientTest {
         ticks++;
         Minecraft mc = mc();
         if (!started) {
+            // BC 8.0.32 is out; the 8.0.31 jar opens a blocking update warning
+            // over the title screen until Continue or Ignore is pressed.
+            if (mc.gui.overlay() == null && mc.gui.screen() instanceof UpdateWarningScreen warning) {
+                warning.onClose();
+                return;
+            }
             if (mc.gui.screen() instanceof TitleScreen && ticks > 40) {
                 started = true;
+                log("boot: title screen, starting world");
                 LevelSettings settings = new LevelSettings("engpipe-test", GameType.CREATIVE,
                     new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel("engpipe-test-" + System.currentTimeMillis(), settings,
                     new WorldOptions(20261207L, false, false), WorldPresets::createTestWorldDimensions, mc.gui.screen());
                 ticks = 0;
             } else if (ticks > 20 * 600) {
-                log("FAIL boot: no title screen");
+                log("FAIL boot: no title screen, screen=" + mc.gui.screen() + " overlay=" + mc.gui.overlay());
                 quit();
             }
             return;
@@ -204,7 +212,7 @@ public final class EngineeredPipeClientTest {
         steps.add(new Step("build", () -> server(() -> {
             BlockPos p = sp().blockPosition();
             BlockPos o = new BlockPos(p.getX(), level().getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ()), p.getZ());
-            for (int x = -4; x <= 4; x++) {
+            for (int x = -4; x <= 6; x++) {
                 for (int z = -3; z <= 4; z++) {
                     level().setBlock(o.offset(x, 0, z), Blocks.SMOOTH_STONE.defaultBlockState(), 3);
                     for (int y = 1; y <= 4; y++) {
@@ -224,13 +232,20 @@ public final class EngineeredPipeClientTest {
             placePipe(o.offset(0, 1, 0), new ItemStack(BCTransportItems.PIPE_ITEM_WOOD.get()));
             placePipe(o.offset(1, 1, 0), new ItemStack(BCTransportItems.PIPE_ITEM_COBBLE.get()));
             level().setBlock(o.offset(2, 1, 0), Blocks.CHEST.defaultBlockState(), 3);
+            offPipePos = o.offset(3, 1, 0);
+            placePipe(offPipePos, new ItemStack(EngineeredPipes.ITEM.get()));
+            placePipe(o.offset(4, 1, 0), new ItemStack(BCTransportItems.PIPE_ITEM_WOOD.get()));
             BlockPos tankPos = o.offset(-2, 1, 2);
             fluidPipePos = o.offset(-1, 1, 2);
             level().setBlock(tankPos, BCFactoryBlocks.TANK_BLOCK.get().defaultBlockState(), 3);
             placePipe(fluidPipePos, new ItemStack(EngineeredPipes.FLUID.get()));
             placePipe(o.offset(0, 1, 2), new ItemStack(BCTransportItems.PIPE_FLUID_WOOD.get()));
             placePipe(o.offset(1, 1, 2), new ItemStack(BCTransportItems.PIPE_FLUID_COBBLE.get()));
-            for (BlockPos q : new BlockPos[] {pipePos, o.offset(0, 1, 0), o.offset(1, 1, 0), fluidPipePos, o.offset(0, 1, 2), o.offset(1, 1, 2)}) {
+            offFluidPos = o.offset(3, 1, 2);
+            placePipe(offFluidPos, new ItemStack(EngineeredPipes.FLUID.get()));
+            placePipe(o.offset(4, 1, 2), new ItemStack(BCTransportItems.PIPE_FLUID_WOOD.get()));
+            for (BlockPos q : new BlockPos[] {pipePos, o.offset(0, 1, 0), o.offset(1, 1, 0), offPipePos, o.offset(4, 1, 0),
+                    fluidPipePos, o.offset(0, 1, 2), o.offset(1, 1, 2), offFluidPos, o.offset(4, 1, 2)}) {
                 if (level().getBlockEntity(q) instanceof TilePipeHolder t) {
                     t.neighbourBlockChanged(level().getBlockState(q), q, false);
                 }
@@ -274,11 +289,24 @@ public final class EngineeredPipeClientTest {
         steps.add(new Step("close and run", () -> {
             chestBefore = chestCount();
             mc().player.closeContainer();
+            server(() -> sp().teleportTo(level(), pipePos.getX() - 0.2, pipePos.getY() + 2.2, pipePos.getZ() + 2.8, Set.of(), 200f, 28f, false));
         }, 200, "engpipe_4_running.png", () -> {
             int now = chestCount();
             int moved = chestBefore - now;
             // 4 redstone engines: about 2.9 items/s, so ~28 in 10 s.
             return (moved >= 20 && moved <= 36 ? "PASS" : "FAIL") + " extracting with no engines: " + moved + " items in 10 s (chest " + chestBefore + " -> " + now + ")";
+        }));
+        steps.add(new Step("off vs on", () -> server(() -> {
+            serverBehaviour(fluidPipePos).setEnabled(true);
+            sp().teleportTo(level(), pipePos.getX() + 0.5, pipePos.getY() + 1.75, pipePos.getZ() + 4.6, Set.of(), 182f, 38f, false);
+        }), 40, "engpipe_7_off_vs_on.png", () -> {
+            boolean itemOff = server(() -> !serverBehaviour(offPipePos).isEnabled());
+            boolean itemOn = server(() -> serverBehaviour(pipePos).isEnabled());
+            boolean fluidOff = server(() -> !serverBehaviour(offFluidPos).isEnabled());
+            boolean fluidOn = server(() -> serverBehaviour(fluidPipePos).isEnabled());
+            boolean ok = itemOff && itemOn && fluidOff && fluidOn;
+            return (ok ? "PASS" : "FAIL") + " off vs on: item off=" + itemOff + " on=" + itemOn
+                + " fluid off=" + fluidOff + " on=" + fluidOn;
         }));
         steps.add(new Step("reopen and turn off", () -> server(() -> {
             sp().openMenu(serverBehaviour(pipePos), buf -> buf.writeBlockPos(pipePos));

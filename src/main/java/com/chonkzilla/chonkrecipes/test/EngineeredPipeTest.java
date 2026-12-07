@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.chonkzilla.chonkrecipes.bc.EngineeredPipeMenu;
+import com.chonkzilla.chonkrecipes.bc.EngineeredPipeGeometry;
 import com.chonkzilla.chonkrecipes.bc.EngineeredPipes;
 import com.chonkzilla.chonkrecipes.bc.PipeBehaviourEngineeredWood;
 import com.mojang.authlib.GameProfile;
@@ -193,8 +194,12 @@ public final class EngineeredPipeTest {
                 EngineeredPipeMenu menu = new EngineeredPipeMenu(1, placer.getInventory(), b);
                 boolean handled = menu.clickMenuButton(placer, EngineeredPipeMenu.BUTTON_TOGGLE);
                 check(handled && b.isEnabled() && menu.isOn(), r.name + "_menu_toggle_on", "handled=" + handled + " enabled=" + b.isEnabled());
+                check(b.getTextureData(null).getTexture(0) == EngineeredPipeGeometry.TEX_INDEX_ON,
+                    r.name + "_tex_on", "tex=" + b.getTextureData(null).getTexture(0));
                 menu.clickMenuButton(placer, EngineeredPipeMenu.BUTTON_TOGGLE);
                 check(!b.isEnabled(), r.name + "_menu_toggle_off", "enabled=" + b.isEnabled());
+                check(b.getTextureData(null).getTexture(0) != EngineeredPipeGeometry.TEX_INDEX_ON,
+                    r.name + "_tex_off", "tex=" + b.getTextureData(null).getTexture(0));
                 menu.clickMenuButton(placer, EngineeredPipeMenu.BUTTON_TOGGLE);
                 menu.removed(placer);
                 CompoundTag nbt = b.writeToNbt();

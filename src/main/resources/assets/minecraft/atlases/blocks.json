@@ -27,6 +27,14 @@
     {
       "type": "minecraft:single",
       "resource": "chonk_recipes:block/pipe/engineered_wood_fluid_housing"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:block/pipe/engineered_wood_housing_on"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:block/pipe/engineered_wood_fluid_housing_on"
     }
   ]
 }

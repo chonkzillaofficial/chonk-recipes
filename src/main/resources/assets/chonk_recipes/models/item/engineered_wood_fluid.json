@@ -8,14 +8,15 @@
   },
   "elements": [
     {
+      "name": "housing",
       "from": [
         3,
-        0,
+        3,
         3
       ],
       "to": [
         13,
-        16,
+        13,
         13
       ],
       "shade": false,
@@ -41,36 +42,158 @@
         "north": {
           "uv": [
             3,
-            0,
+            3,
             13,
-            16
+            13
           ],
           "texture": "#pipe"
         },
         "south": {
           "uv": [
             3,
-            0,
+            3,
             13,
-            16
+            13
           ],
           "texture": "#pipe"
         },
         "west": {
           "uv": [
             3,
-            0,
+            3,
             13,
-            16
+            13
           ],
           "texture": "#pipe"
         },
         "east": {
           "uv": [
             3,
-            0,
+            3,
             13,
+            13
+          ],
+          "texture": "#pipe"
+        }
+      }
+    },
+    {
+      "name": "nipple_bottom",
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        3,
+        12
+      ],
+      "shade": false,
+      "faces": {
+        "down": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#pipe"
+        },
+        "north": {
+          "uv": [
+            4,
+            13,
+            12,
             16
+          ],
+          "texture": "#pipe"
+        },
+        "south": {
+          "uv": [
+            4,
+            13,
+            12,
+            16
+          ],
+          "texture": "#pipe"
+        },
+        "west": {
+          "uv": [
+            4,
+            13,
+            12,
+            16
+          ],
+          "texture": "#pipe"
+        },
+        "east": {
+          "uv": [
+            4,
+            13,
+            12,
+            16
+          ],
+          "texture": "#pipe"
+        }
+      }
+    },
+    {
+      "name": "nipple_top",
+      "from": [
+        4,
+        13,
+        4
+      ],
+      "to": [
+        12,
+        16,
+        12
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#pipe"
+        },
+        "north": {
+          "uv": [
+            4,
+            0,
+            12,
+            3
+          ],
+          "texture": "#pipe"
+        },
+        "south": {
+          "uv": [
+            4,
+            0,
+            12,
+            3
+          ],
+          "texture": "#pipe"
+        },
+        "west": {
+          "uv": [
+            4,
+            0,
+            12,
+            3
+          ],
+          "texture": "#pipe"
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            12,
+            3
           ],
           "texture": "#pipe"
         }
