@@ -66,3 +66,14 @@ Only versions published on CurseForge are tagged releases. Everything under
   when Sophisticated Core is installed, so world load failed without it. The
   loot table now has a `neoforge:mod_loaded` condition for `sophisticatedcore`
   and the pickaxe tag entry is `required: false`.
+
+### Chonk Wrench recipes show in JEI (1.1.19-dev line)
+
+- Both the Chonk Wrench and Electric Chonk Wrench recipes were vanilla shapeless
+  recipes with a `neoforge:components` "undamaged only" filter on the first
+  ingredient. JEI skips recipes written that way. They are now `ic2r:shapeless`
+  (the same type IC2's own electric wrench uses) with plain item ingredients.
+- Behaviour change (approved): a damaged IC2 wrench or damaged Chonk Wrench is
+  now accepted in the recipe and fully consumed. The result is still a new
+  240-durability Chonk Wrench. The electric recipe transfers leftover EU from
+  the small power unit.
