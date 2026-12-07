@@ -2,7 +2,10 @@
   "replace": false,
   "values": [
     "chonk_recipes:rain_collector",
-    "chonk_recipes:experience_still",
+    {
+      "id": "chonk_recipes:experience_still",
+      "required": false
+    },
     "chonk_recipes:flint_block",
     "chonk_recipes:reinforced_stone_stairs",
     "chonk_recipes:reinforced_stone_slab",

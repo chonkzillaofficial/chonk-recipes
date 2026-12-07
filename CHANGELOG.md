@@ -59,3 +59,10 @@ Only versions published on CurseForge are tagged releases. Everything under
   cannot draw the previous tank's fluid. Also sent upstream; same removal rule.
 - New dev harnesses `runVoidpipeTest`, `runTankstackTest`, and the Sophisticated
   Core load checks.
+
+### Experience Still no longer crashes without Sophisticated Core (1.1.19-dev line)
+
+- The Experience Still loot table pointed at an item that is only registered
+  when Sophisticated Core is installed, so world load failed without it. The
+  loot table now has a `neoforge:mod_loaded` condition for `sophisticatedcore`
+  and the pickaxe tag entry is `required: false`.
