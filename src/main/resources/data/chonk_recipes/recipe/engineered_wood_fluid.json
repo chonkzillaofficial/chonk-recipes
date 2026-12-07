@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "buildcraftcore"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "buildcrafttransport"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "chonk_recipes:engineered_pipes",
+  "key": {
+    "E": "buildcraftcore:engine_redstone",
+    "G": "#c:gears/iron",
+    "P": "buildcrafttransport:wood_fluid"
+  },
+  "pattern": [
+    "EGE",
+    "GPG",
+    "EGE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chonk_recipes:engineered_wood_fluid"
+  }
+}

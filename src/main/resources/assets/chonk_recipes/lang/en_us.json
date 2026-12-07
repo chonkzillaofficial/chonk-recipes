@@ -77,5 +77,14 @@
   "block.chonk_recipes.brown_reinforced_glass_pane": "Brown Reinforced Glass Pane",
   "block.chonk_recipes.green_reinforced_glass_pane": "Green Reinforced Glass Pane",
   "block.chonk_recipes.red_reinforced_glass_pane": "Red Reinforced Glass Pane",
-  "block.chonk_recipes.black_reinforced_glass_pane": "Black Reinforced Glass Pane"
+  "block.chonk_recipes.black_reinforced_glass_pane": "Black Reinforced Glass Pane",
+  "pipe.chonk_recipes.engineered_wood_item": "Engineered Wooden Extraction Pipe",
+  "tip.pipe.chonk_recipes.engineered_wood_item": "Wooden item extraction pipe with four redstone engines built in. Right-click to turn it on or off. No engines needed.",
+  "pipe.chonk_recipes.engineered_wood_fluid": "Engineered Wooden Fluid Extraction Pipe",
+  "tip.pipe.chonk_recipes.engineered_wood_fluid": "Wooden fluid extraction pipe with four redstone engines built in. Right-click to turn it on or off. No engines needed.",
+  "gui.chonk_recipes.engineered_wood_pipe.on": "Extraction: ON",
+  "gui.chonk_recipes.engineered_wood_pipe.off": "Extraction: OFF",
+  "gui.chonk_recipes.engineered_wood_pipe.toggle.tip": "Turn the built-in engines on or off",
+  "gui.chonk_recipes.engineered_wood_pipe.hint.on": "Running like 4 redstone engines",
+  "gui.chonk_recipes.engineered_wood_pipe.hint.off": "Off: not extracting"
 }

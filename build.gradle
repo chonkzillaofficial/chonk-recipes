@@ -115,6 +115,24 @@ neoForge {
             jvmArguments.add('-Xmx2G')
         }
 
+        // Dedicated-server harness: Engineered Wooden Extraction Pipe vs wooden pipe + 4 redstone engines.
+        // Invoke: ./gradlew runEngpipeTest
+        engpipeTest {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-engpipe-test')
+            systemProperty 'chonk.test', 'engpipe'
+            jvmArguments.add('-Xmx2G')
+        }
+
+        // Client harness (xvfb): Engineered pipe GUI open/click + screenshots. Invoke: ./gradlew runEngpipeClient
+        engpipeClient {
+            client()
+            gameDirectory = project.file('run-engpipe-client')
+            systemProperty 'chonk.test', 'engpipeclient'
+            jvmArguments.add('-Xmx3G')
+        }
+
         // Dedicated-server harness for BC CE stacked-tank fluid settling.
         // Invoke: ./gradlew runTankstackTest
         tankstackTest {

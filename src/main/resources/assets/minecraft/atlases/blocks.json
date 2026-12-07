@@ -3,6 +3,22 @@
     {
       "type": "minecraft:single",
       "resource": "chonk_recipes:pipes/obsidian_diamond_item"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:pipes/engineered_wood_item_clear"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:pipes/engineered_wood_item_filled"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:pipes/engineered_wood_fluid_clear"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:pipes/engineered_wood_fluid_filled"
     }
   ]
 }

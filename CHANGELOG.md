@@ -83,3 +83,15 @@ Only versions published on CurseForge are tagged releases. Everything under
 - The upgrade now carries the `sophisticatedbackpacks:upgrade` item tag, so it
   fits in a backpack's upgrade slots.
 - New 16x16 sprite redrawn to match Sophisticated Backpacks' upgrade icon style.
+
+### Engineered Wooden Extraction Pipes (1.1.20-dev)
+
+- New BuildCraft pipes: Engineered Wooden Extraction Pipe (items) and
+  Engineered Wooden Fluid Extraction Pipe. Each behaves like a wooden pipe with
+  four redstone engines built in, with no engines required. Item extraction
+  measured 2.83 items/s vs 2.84 for a wooden pipe + 4 engines. Fluid flow matches
+  a wooden fluid pipe (the BuildCraft cap is about 200 mB/s either way).
+- Right-click opens a small panel with an Extraction ON/OFF button; the setting
+  is saved with the world. New pipes start with extraction OFF.
+- Recipe: redstone engines in the corners, iron gears on the edges, a wooden
+  pipe in the centre.

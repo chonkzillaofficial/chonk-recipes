@@ -119,6 +119,7 @@ public class ChonkRecipes {
         // Soft dependency: the Obsidian Diamond Pipe is a BuildCraft pipe, so only touch BuildCraft classes when it is here.
         if (ModList.get().isLoaded("buildcrafttransport")) {
             com.chonkzilla.chonkrecipes.bc.ObsidianDiamondPipes.init(modEventBus);
+            com.chonkzilla.chonkrecipes.bc.EngineeredPipes.init(modEventBus);
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 modEventBus.addListener(com.chonkzilla.chonkrecipes.bc.ObsidianDiamondClient::registerScreens);
             }
