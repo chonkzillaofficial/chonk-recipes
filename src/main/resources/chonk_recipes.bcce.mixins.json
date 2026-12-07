@@ -6,7 +6,11 @@
   "mixins": [
     "PipeBehaviourWoodDiamondMixin",
     "PipeFlowForgeEnergyMixin",
-    "PipeFlowPowerMixin"
+    "PipeFlowPowerMixin",
+    "PipeFlowFluidsMixin"
+  ],
+  "client": [
+    "RenderTankMixin"
   ],
   "injectors": {
     "defaultRequire": 1

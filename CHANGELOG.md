@@ -47,3 +47,15 @@ Only versions published on CurseForge are tagged releases. Everything under
 - IC2R's reinforced glass/stone/door and construction foam, plus our reinforced
   variants, are added to `#minecraft:blocks_motion_no_leaves` so rain, snow, and
   lightning treat them as cover (data-only tag change, no mixin).
+
+### BuildCraft fixes: void fluid pipe and stacked tanks (1.1.18/1.1.19-dev line)
+
+- Void fluid pipes now delete the fluid they receive (BuildCraft CE 8.0.31
+  refunded it). Mixin `PipeFlowFluidsMixin`. Fix was also sent upstream to
+  BuildCraft CE; drop this mixin once a BuildCraft release containing it is the
+  minimum supported version.
+- Stacked BuildCraft tanks keep their fluid at the bottom: client-only
+  `RenderTankMixin` snapshots the fluid during extract so a pooled render state
+  cannot draw the previous tank's fluid. Also sent upstream; same removal rule.
+- New dev harnesses `runVoidpipeTest`, `runTankstackTest`, and the Sophisticated
+  Core load checks.

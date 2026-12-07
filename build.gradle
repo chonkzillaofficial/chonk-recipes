@@ -105,6 +105,26 @@ neoForge {
             jvmArguments.add('-Xmx2G')
         }
 
+        // Dedicated-server harness proving BC CE void fluid pipes delete fluid.
+        // Invoke: ./gradlew runVoidpipeTest
+        voidpipeTest {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-voidpipe-test')
+            systemProperty 'chonk.test', 'voidpipe'
+            jvmArguments.add('-Xmx2G')
+        }
+
+        // Dedicated-server harness for BC CE stacked-tank fluid settling.
+        // Invoke: ./gradlew runTankstackTest
+        tankstackTest {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-tankstack-test')
+            systemProperty 'chonk.test', 'tankstack'
+            jvmArguments.add('-Xmx2G')
+        }
+
         // Builds a flat showcase world of every reinforced block (for client screenshots). Invoke: ./gradlew runShowcaseBuild
         showcaseBuild {
             server()
@@ -122,6 +142,27 @@ neoForge {
             gameDirectory = project.file('run-ii-test')
             systemProperty 'chonk.test', 'load'
             jvmArguments.add('-Xmx3G')
+        }
+
+        // Experience Still / sophisticatedcore presence check. Invoke: ./gradlew runLoadTestSophcore
+        loadTestSophcore {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-load-sophcore')
+            systemProperty 'chonk.test', 'sophcore'
+            systemProperty 'chonk.test.sophcore', 'true'
+            jvmArguments.add('-Xmx2G')
+        }
+
+        // Same checks with sophisticatedcore off the classpath.
+        // Invoke: ./gradlew runLoadTestNoSophcore -Pchonk.excludeSophcore
+        loadTestNoSophcore {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-load-nosphcore')
+            systemProperty 'chonk.test', 'sophcore'
+            systemProperty 'chonk.test.sophcore', 'false'
+            jvmArguments.add('-Xmx2G')
         }
 
         // This run config launches GameTestServer and runs all registered gametests, then exits.
@@ -180,8 +221,19 @@ dependencies {
     // These are not published as Maven coordinates from this folder. See libs/README.md.
     compileOnly files('libs/sophisticatedcore-26.3-1.5.42.2499.jar')
     compileOnly files('libs/sophisticatedbackpacks-26.3-3.26.23.2266.jar')
-    localRuntime files('libs/sophisticatedcore-26.3-1.5.42.2499.jar')
-    localRuntime files('libs/sophisticatedbackpacks-26.3-3.26.23.2266.jar')
+    // Headless load checks without Sophisticated Core must use a separate
+    // Gradle invocation so these jars are off the runtime classpath.
+    // ./gradlew runLoadTestNoSophcore -Pchonk.excludeSophcore
+    def requestedTasks = gradle.startParameter.taskNames.collect { it.toLowerCase() }
+    def wantNoSophcore = project.hasProperty('chonk.excludeSophcore') || requestedTasks.any { it.contains('loadtestnosphcore') }
+    def wantSophcoreLoad = requestedTasks.any { it.contains('loadtestsophcore') && !it.contains('nosph') }
+    if (wantNoSophcore && wantSophcoreLoad) {
+        throw new GradleException('runLoadTestSophcore and runLoadTestNoSophcore need separate Gradle invocations (different classpaths).')
+    }
+    if (!wantNoSophcore) {
+        localRuntime files('libs/sophisticatedcore-26.3-1.5.42.2499.jar')
+        localRuntime files('libs/sophisticatedbackpacks-26.3-3.26.23.2266.jar')
+    }
     localRuntime files('libs/ic2r-neoforge-26.3.11.jar')
     localRuntime files('libs/BuildCraft-Community-Edition-8.0.31-26.3-neoforge.jar')
     compileOnly files('libs/ic2r-neoforge-26.3.11.jar')
