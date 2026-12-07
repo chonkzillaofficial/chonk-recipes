@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "chonk_recipes:flashlight_upgrade",
+      "required": false
+    }
+  ]
+}

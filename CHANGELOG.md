@@ -77,3 +77,9 @@ Only versions published on CurseForge are tagged releases. Everything under
   now accepted in the recipe and fully consumed. The result is still a new
   240-durability Chonk Wrench. The electric recipe transfers leftover EU from
   the small power unit.
+
+### Sophisticated Backpacks Flashlight Upgrade fixes (1.1.19-dev line)
+
+- The upgrade now carries the `sophisticatedbackpacks:upgrade` item tag, so it
+  fits in a backpack's upgrade slots.
+- New 16x16 sprite redrawn to match Sophisticated Backpacks' upgrade icon style.
