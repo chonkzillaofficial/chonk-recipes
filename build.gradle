@@ -60,6 +60,35 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // Isolated dedicated-server harness for the double-chest wrench guard.
+        // Does not use the client run/ directory. Invoke: ./gradlew runChestTest
+        chestTest {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-chest-test')
+            systemProperty 'chonk.test', 'chest'
+            jvmArguments.add('-Xmx2G')
+        }
+
+        // Isolated dedicated-server harness for BC pipe facade removal.
+        // Invoke: ./gradlew runFacadeTest
+        facadeTest {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-facade-test')
+            systemProperty 'chonk.test', 'facade'
+            jvmArguments.add('-Xmx2G')
+        }
+
+        // Quick load smoke with AE2 already in run-ii-test/mods. Invoke: ./gradlew runLoadTest
+        loadTest {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-ii-test')
+            systemProperty 'chonk.test', 'load'
+            jvmArguments.add('-Xmx3G')
+        }
+
         // This run config launches GameTestServer and runs all registered gametests, then exits.
         // By default, the server will crash when no gametests are provided.
         // The gametest system is also enabled by default for other run configs under the /test command.
@@ -197,6 +226,8 @@ idea {
 
 // Ship the license and credits at the root of the jar (AGPL-3.0 requirement to accompany binaries).
 tasks.named('jar', Jar).configure {
+    // Dev-only harness hook; keep it off the production jar.
+    exclude 'com/chonkzilla/chonkrecipes/test/**'
     from('LICENSE')
     from('NOTICE')
 }

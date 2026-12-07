@@ -140,5 +140,7 @@ public class ElectricChonkWrenchItem extends ChonkWrenchItem implements IElectri
         ElectricItemTooltipHandler.addTooltip(stack, tooltip);
         tooltip.accept(Component.translatable("item.chonk_recipes.electric_chonk_wrench.tooltip.rotate"));
         tooltip.accept(Component.translatable("item.chonk_recipes.electric_chonk_wrench.tooltip.mine"));
+        tooltip.accept(Component.translatable("item.chonk_recipes.chonk_wrench.tooltip.compatible"));
+        tooltip.accept(Component.translatable("item.chonk_recipes.chonk_wrench.tooltip.facade"));
     }
 }

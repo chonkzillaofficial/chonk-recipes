@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.chonkzilla.chonkrecipes.mixin.silicon",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FacadePersistentCacheMixin",
+    "FacadeStateManagerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

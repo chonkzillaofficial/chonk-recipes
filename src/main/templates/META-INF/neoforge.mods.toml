@@ -7,7 +7,7 @@ displayName="${mod_name}"
 authors="Chonk_Zilla"
 updateJSONURL="https://raw.githubusercontent.com/chonkzillaofficial/chonk-recipes/main/update.json"
 description='''
-Adds a compact Block of Flint, a Rain Collector block, an Experience Still that captures XP from an adjacent BuildCraft quarry as Sophisticated Core Experience fluid, a Chonk Wrench (and an Electric Chonk Wrench) that works on both IndustrialCraft 2 and BuildCraft machines, Cinnabar Dust and Deepslate Dust (with IndustrialCraft 2: Refactored macerator and ore-washing recipes, including sulfur block to sulfur dust), vanilla smithing-template armor trims on IndustrialCraft 2 nano and quantum armor, a Sophisticated Backpacks Flashlight Upgrade that lights the area around the player with smooth client-side dynamic lighting, and a server config option so BuildCraft diamond wooden item pipes in Round Robin mode skip missing filter items, and an Obsidian Diamond Pipe (BuildCraft obsidian pipe with a 9-slot whitelist/blacklist filter for what it picks up).
+Adds a compact Block of Flint, a Rain Collector block, an Experience Still that captures XP from an adjacent BuildCraft quarry as Sophisticated Core Experience fluid, a Chonk Wrench (and an Electric Chonk Wrench) that works on IndustrialCraft 2 and BuildCraft machines, and also as an Applied Energistics 2 wrench (and with other mods that use the common c:tools/wrench tag), Cinnabar Dust and Deepslate Dust (with IndustrialCraft 2: Refactored macerator and ore-washing recipes, including sulfur block to sulfur dust), vanilla smithing-template armor trims on IndustrialCraft 2 nano and quantum armor, a Sophisticated Backpacks Flashlight Upgrade that lights the area around the player with smooth client-side dynamic lighting, and a server config option so BuildCraft diamond wooden item pipes in Round Robin mode skip missing filter items, and an Obsidian Diamond Pipe (BuildCraft obsidian pipe with a 9-slot whitelist/blacklist filter for what it picks up).
 '''
 
 [[mixins]]
@@ -24,6 +24,10 @@ requiredMods=["buildcrafttransport"]
 [[mixins]]
 config="chonk_recipes.builders.mixins.json"
 requiredMods=["buildcraftbuilders"]
+
+[[mixins]]
+config="chonk_recipes.silicon.mixins.json"
+requiredMods=["buildcraftsilicon"]
 
 # Needed on both client and server: the item has to exist in both registries, and both recipes are data-driven.
 [[dependencies.${mod_id}]]

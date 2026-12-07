@@ -10,6 +10,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.neoforged.fml.ModList;
 
 /**
@@ -56,7 +58,35 @@ public class ChonkWrenchItem extends Item {
         return new ChonkWrenchItem(properties);
     }
 
+    /**
+     * True for a vanilla (or vanilla-like) chest half that is joined into a
+     * double chest. Any block with {@code ChestType} counts, including trapped
+     * chests and copper chests. Used so neither IC2 nor BuildCraft rotates and
+     * splits the pair.
+     */
+    public static boolean isConnectedDoubleChest(BlockState state) {
+        return state.hasProperty(BlockStateProperties.CHEST_TYPE)
+            && state.getValue(BlockStateProperties.CHEST_TYPE) != ChestType.SINGLE;
+    }
+
     public InteractionResult tryWrenchUse(UseOnContext context) {
+        // Refuse before IC2/BC: BuildCraft's VanillaRotationHandlers.rotateChest
+        // will otherwise turn one half (or flip facings without swapping TYPE)
+        // and split a double chest. PASS leaves the click unconsumed so the
+        // chest GUI can still open.
+        BlockState clicked = context.getLevel().getBlockState(context.getClickedPos());
+        if (isConnectedDoubleChest(clicked)) {
+            return InteractionResult.PASS;
+        }
+        // Shift-right-click a facade on the clicked face of a BC pipe first,
+        // so we never fall through into rotate / pipe activation when a facade
+        // is there. Clicks on faces without a facade still PASS.
+        if (ModList.get().isLoaded("buildcrafttransport") && ModList.get().isLoaded("buildcraftsilicon")) {
+            InteractionResult facade = ChonkWrenchBcFacades.tryRemove(context);
+            if (facade == InteractionResult.SUCCESS) {
+                return InteractionResult.SUCCESS;
+            }
+        }
         if (ModList.get().isLoaded("ic2r")) {
             InteractionResult ic2 = ChonkWrenchIc2.tryRotate(context);
             if (ic2 == InteractionResult.SUCCESS) {
@@ -99,5 +129,7 @@ public class ChonkWrenchItem extends Item {
         super.appendHoverText(stack, context, display, tooltip, flag);
         tooltip.accept(Component.translatable("item.chonk_recipes.chonk_wrench.tooltip.rotate"));
         tooltip.accept(Component.translatable("item.chonk_recipes.chonk_wrench.tooltip.mine"));
+        tooltip.accept(Component.translatable("item.chonk_recipes.chonk_wrench.tooltip.compatible"));
+        tooltip.accept(Component.translatable("item.chonk_recipes.chonk_wrench.tooltip.facade"));
     }
 }

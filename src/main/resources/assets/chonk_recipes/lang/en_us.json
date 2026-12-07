@@ -16,5 +16,7 @@
   "pipe.chonk_recipes.obsidian_diamond_item": "Obsidian Diamond Pipe",
   "tip.pipe.chonk_recipes.obsidian_diamond_item": "Obsidian pipe that only picks up the items you choose. Right-click to set the filter. An empty filter picks up everything.",
   "gui.chonk_recipes.obsidian_diamond_pipe.title": "Obsidian Diamond Pipe",
-  "gui.chonk_recipes.obsidian_diamond_pipe.hint": "Empty = pick up all"
+  "gui.chonk_recipes.obsidian_diamond_pipe.hint": "Empty = pick up all",
+  "item.chonk_recipes.chonk_wrench.tooltip.compatible": "Also works as a wrench for AE2 (right-click rotates, sneak + right-click disassembles) and other mods that use the c:tools/wrench tag",
+  "item.chonk_recipes.chonk_wrench.tooltip.facade": "Sneak + right-click a BuildCraft pipe facade to remove it"
 }
