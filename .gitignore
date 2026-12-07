@@ -41,3 +41,17 @@ repo/
 
 ### Local companion jars (download separately; see libs/README.md) ###
 libs/*.jar
+
+### Local test harness / working folders (never committed) ###
+run-*/
+runclient.*
+runclient.sh
+xtool.sh
+notes/
+client-test/
+artifacts/
+reinforced-manifest.json
+*.log
+hs_err_pid*
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
