@@ -94,6 +94,17 @@ neoForge {
             jvmArguments.add('-Xmx2G')
         }
 
+        // Dedicated-server harness proving the MOTION_BLOCKING heightmap stops at
+        // IC2R reinforced / construction-foam family blocks and Chonk variants.
+        // Invoke: ./gradlew runRainTest
+        rainTest {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-rain-test')
+            systemProperty 'chonk.test', 'rain'
+            jvmArguments.add('-Xmx2G')
+        }
+
         // Builds a flat showcase world of every reinforced block (for client screenshots). Invoke: ./gradlew runShowcaseBuild
         showcaseBuild {
             server()

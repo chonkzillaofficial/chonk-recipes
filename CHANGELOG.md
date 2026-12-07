@@ -41,3 +41,9 @@ Only versions published on CurseForge are tagged releases. Everything under
   all with vanilla-style crafting and stonecutter recipes.
 - Reinforced glass in all 16 colours, with matching panes.
 - Blocks keep IC2's blast resistance.
+
+### Reinforced roofs stop rain (1.1.17-dev line)
+
+- IC2R's reinforced glass/stone/door and construction foam, plus our reinforced
+  variants, are added to `#minecraft:blocks_motion_no_leaves` so rain, snow, and
+  lightning treat them as cover (data-only tag change, no mixin).
