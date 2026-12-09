@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "S": "ic2r:solar_generator",
+    "G": "ic2r:reinforced_glass",
+    "A": "ic2r:alloy",
+    "C": "ic2r:advanced_circuit"
+  },
+  "pattern": [
+    "SGS",
+    "ACA",
+    "SGS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chonk_recipes:advanced_solar_panel"
+  }
+}

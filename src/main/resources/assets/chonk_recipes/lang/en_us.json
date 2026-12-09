@@ -86,5 +86,19 @@
   "gui.chonk_recipes.engineered_wood_pipe.off": "Extraction: OFF",
   "gui.chonk_recipes.engineered_wood_pipe.toggle.tip": "Turn the built-in engines on or off",
   "gui.chonk_recipes.engineered_wood_pipe.hint.on": "Running like 4 redstone engines",
-  "gui.chonk_recipes.engineered_wood_pipe.hint.off": "Off: not extracting"
+  "gui.chonk_recipes.engineered_wood_pipe.hint.off": "Off: not extracting",
+  "block.chonk_recipes.advanced_solar_panel": "Advanced Solar Panel",
+  "block.chonk_recipes.hybrid_solar_panel": "Hybrid Solar Panel",
+  "block.chonk_recipes.ultimate_solar_panel": "Ultimate Solar Panel",
+  "block.chonk_recipes.quantum_solar_panel": "Quantum Solar Panel",
+  "tooltip.chonk_recipes.solar_panel.output": "Day: %s EU/t, Night or rain: %s EU/t",
+  "tooltip.chonk_recipes.solar_panel.voltage": "Output: %s (max %s EU/packet)",
+  "tooltip.chonk_recipes.solar_panel.buffer": "Buffer: %s EU",
+  "gui.chonk_recipes.solar_panel.output": "Generating: %s EU/t (%s)",
+  "gui.chonk_recipes.solar_panel.status.day": "Daylight",
+  "gui.chonk_recipes.solar_panel.status.night": "Night",
+  "gui.chonk_recipes.solar_panel.status.rain": "Bad weather",
+  "gui.chonk_recipes.solar_panel.status.no_sky": "No sky above",
+  "gui.chonk_recipes.solar_panel.stored": "Stored: %s / %s EU",
+  "gui.chonk_recipes.solar_panel.day_night": "Day %s EU/t, night %s EU/t"
 }

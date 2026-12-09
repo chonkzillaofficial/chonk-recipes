@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "P": "ic2r:carbon_plate",
+    "L": "minecraft:lapis_block",
+    "A": "chonk_recipes:advanced_solar_panel",
+    "C": "ic2r:advanced_circuit",
+    "M": "ic2r:mv_transformer"
+  },
+  "pattern": [
+    "PLP",
+    "ACA",
+    "AMA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chonk_recipes:hybrid_solar_panel"
+  }
+}

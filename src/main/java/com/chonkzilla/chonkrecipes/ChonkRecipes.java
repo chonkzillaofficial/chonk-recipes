@@ -124,6 +124,10 @@ public class ChonkRecipes {
             }
         }
         com.chonkzilla.chonkrecipes.block.ReinforcedBlocks.init(BLOCKS, ITEMS);
+        com.chonkzilla.chonkrecipes.solar.SolarPanels.init(BLOCKS, ITEMS, BLOCK_ENTITY_TYPES, modEventBus);
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            modEventBus.addListener(com.chonkzilla.chonkrecipes.client.SolarPanelClient::registerScreens);
+        }
         BLOCKS.register(modEventBus);
         BLOCK_ENTITY_TYPES.register(modEventBus);
         ITEMS.register(modEventBus);
@@ -150,6 +154,7 @@ public class ChonkRecipes {
         }
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(RAIN_COLLECTOR_ITEM);
+            com.chonkzilla.chonkrecipes.solar.SolarPanels.ITEMS.values().forEach(event::accept);
             if (EXPERIENCE_STILL_ITEM != null) {
                 event.accept(EXPERIENCE_STILL_ITEM);
             }

@@ -1,0 +1,107 @@
+package com.chonkzilla.chonkrecipes.solar;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+import me.kenny.ic2r.api.tile.IWrenchAble;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Solar panel block. Implements IC2R's {@link IWrenchAble} so the IC2R wrenches and the
+ * Chonk Wrench pick it up (the panel has no facing, so right-click rotate does nothing).
+ */
+public class SolarPanelBlock extends BaseEntityBlock implements IWrenchAble {
+    private final SolarPanelTier tier;
+
+    public SolarPanelBlock(SolarPanelTier tier, Properties properties) {
+        super(properties);
+        this.tier = tier;
+    }
+
+    public SolarPanelTier tier() {
+        return this.tier;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SolarPanelBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide() ? null : createTickerHelper(type, SolarPanels.BLOCK_ENTITY.get(), SolarPanelBlockEntity::serverTick);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof SolarPanelBlockEntity be) {
+            player.openMenu(be);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    // ---- IC2R IWrenchAble
+
+    @Override
+    public Direction getFacing(Level level, BlockPos pos) {
+        return Direction.UP;
+    }
+
+    @Override
+    public boolean setFacing(Level level, BlockPos pos, Direction facing, Player player) {
+        return false;
+    }
+
+    @Override
+    public boolean wrenchCanRemove(Level level, BlockPos pos, Player player) {
+        return true;
+    }
+
+    /** The panel itself; the charge slot item is dropped by the block entity when the block goes away. */
+    @Override
+    public List<ItemStack> getWrenchDrops(Level level, BlockPos pos, BlockState state, @Nullable BlockEntity be, Player player, int fortune) {
+        return List.of(new ItemStack(this));
+    }
+
+    /** Item tooltip: day / night output and voltage. */
+    public static void appendTooltip(SolarPanelTier tier, Consumer<Component> tooltip) {
+        tooltip.accept(Component.translatable("tooltip.chonk_recipes.solar_panel.output", tier.dayOutput, tier.nightOutput).withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable("tooltip.chonk_recipes.solar_panel.voltage", tier.voltageName(), tier.maxPacket()).withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable("tooltip.chonk_recipes.solar_panel.buffer", tier.capacity).withStyle(ChatFormatting.GRAY));
+    }
+
+    /** Block item that shows the panel's stats. */
+    public static class PanelItem extends net.minecraft.world.item.BlockItem {
+        private final SolarPanelTier tier;
+
+        public PanelItem(SolarPanelBlock block, Item.Properties properties) {
+            super(block, properties);
+            this.tier = block.tier();
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+            super.appendHoverText(stack, context, display, tooltip, flag);
+            appendTooltip(this.tier, tooltip);
+        }
+    }
+}

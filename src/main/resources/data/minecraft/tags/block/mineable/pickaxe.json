@@ -65,6 +65,10 @@
     "chonk_recipes:brown_reinforced_glass_pane",
     "chonk_recipes:green_reinforced_glass_pane",
     "chonk_recipes:red_reinforced_glass_pane",
-    "chonk_recipes:black_reinforced_glass_pane"
+    "chonk_recipes:black_reinforced_glass_pane",
+    "chonk_recipes:advanced_solar_panel",
+    "chonk_recipes:hybrid_solar_panel",
+    "chonk_recipes:ultimate_solar_panel",
+    "chonk_recipes:quantum_solar_panel"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "chonk_recipes:block/chonk_solar/quantum_cells",
+    "side": "chonk_recipes:block/chonk_solar/quantum_side",
+    "bottom": "chonk_recipes:block/chonk_solar/panel_base"
+  }
+}

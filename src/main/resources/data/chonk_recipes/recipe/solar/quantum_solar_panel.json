@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": "ic2r:iridium",
+    "L": "ic2r:lapotron_crystal",
+    "U": "chonk_recipes:ultimate_solar_panel",
+    "T": "ic2r:ev_transformer"
+  },
+  "pattern": [
+    "ILI",
+    "ULU",
+    "UTU"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chonk_recipes:quantum_solar_panel"
+  }
+}
