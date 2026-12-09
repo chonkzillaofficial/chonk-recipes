@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.chonkzilla.chonkrecipes.ChonkRecipes;
+import com.chonkzilla.chonkrecipes.solar.SolarPanelBlock;
 import com.chonkzilla.chonkrecipes.solar.SolarPanelBlockEntity;
 import com.chonkzilla.chonkrecipes.solar.SolarPanelTier;
 import com.chonkzilla.chonkrecipes.solar.SolarPanels;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -36,6 +38,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -298,48 +302,96 @@ public final class SolarPanelTest {
         check(ok, "recipe_matches_" + name, "matched=" + match.map(h -> h.id().identifier().toString()).orElse("none"));
     }
 
+    static final double PREFILL = 1000;
+
     static void checkBreaking(ServerLevel w) {
         FakePlayer fp = FakePlayerFactory.get(w, new GameProfile(UUID.fromString("00000000-0000-0000-0000-000000000041"), "chonk_solar_test"));
+        // tool, tier, whether it must keep the stored energy
         String[][] tools = {
-            {"ic2r:wrench", "ultimate"},
-            {"chonk_recipes:chonk_wrench", "quantum"},
-            {"minecraft:iron_pickaxe", "hybrid"},
-            {"ic2r:wrench", "charge"},
+            {"ic2r:wrench", "ultimate", "keep"},
+            {"chonk_recipes:chonk_wrench", "quantum", "keep"},
+            {"ic2r:wrench", "advanced", "keep"},
+            {"minecraft:iron_pickaxe", "hybrid", "lose"},
+            {"minecraft:diamond_pickaxe", "ultimate", "lose"},
+            {"level.destroyBlock", "quantum", "lose"},
+            {"ic2r:wrench", "charge", "keep"},
         };
+        int n = 0;
         for (String[] tool : tools) {
+            n++;
+            boolean keep = tool[2].equals("keep");
             BlockPos pos;
-            Item expected;
+            SolarPanelTier tier;
             if (tool[1].equals("charge")) {
                 pos = chargePanel;
-                expected = SolarPanels.ITEMS.get(SolarPanelTier.ADVANCED).get();
+                tier = SolarPanelTier.ADVANCED;
             } else {
-                SolarPanelTier tier = SolarPanelTier.valueOf(tool[1].toUpperCase());
+                tier = SolarPanelTier.valueOf(tool[1].toUpperCase());
+                // use a fresh panel so each tool starts from a known buffer; the ones used by the output tests are reused after those ran
                 pos = panelPos.get(tier);
-                expected = SolarPanels.ITEMS.get(tier).get();
             }
-            ItemStack held = new ItemStack(item(tool[0]));
+            Item expected = SolarPanels.ITEMS.get(tier).get();
+            if (w.getBlockState(pos).isAir()) {
+                w.setBlock(pos, SolarPanels.BLOCKS.get(tier).get().defaultBlockState(), 3);
+                if (tool[1].equals("charge")) {
+                    panel(w, pos).chargeSlot().setItem(0, new ItemStack(item("ic2r:re_battery")));
+                }
+            }
+            SolarPanelBlockEntity be = panel(w, pos);
+            double fill = Math.min(PREFILL, tier.capacity);
+            be.setStored(fill);
+            // "level.destroyBlock" stands in for explosions, pistons-and-friends: anything that is not a player with a tool
+            boolean noTool = tool[0].equals("level.destroyBlock");
+            ItemStack held = noTool ? ItemStack.EMPTY : new ItemStack(item(tool[0]));
             fp.setItemInHand(InteractionHand.MAIN_HAND, held);
             AABB box = new AABB(pos).inflate(2);
             w.getEntitiesOfClass(ItemEntity.class, box).forEach(e -> e.discard());
-            boolean destroyed = fp.gameMode.destroyBlock(pos);
+            boolean destroyed = noTool ? w.destroyBlock(pos, true) : fp.gameMode.destroyBlock(pos);
             List<ItemEntity> drops = w.getEntitiesOfClass(ItemEntity.class, box);
             int panels = 0;
             int batteries = 0;
+            ItemStack panelStack = ItemStack.EMPTY;
             for (ItemEntity e : drops) {
                 if (e.getItem().is(expected)) {
                     panels += e.getItem().getCount();
+                    panelStack = e.getItem().copy();
                 }
                 if (e.getItem().is(item("ic2r:re_battery"))) {
                     batteries += e.getItem().getCount();
                 }
             }
             boolean gone = w.getBlockState(pos).isAir();
-            String label = "break_" + tool[1] + "_with_" + tool[0].replace(':', '_');
+            String label = "break_" + tool[1] + "_with_" + tool[0].replace(':', '_').replace('.', '_');
             check(gone && panels == 1, label + "_drops_panel", "destroyed=" + destroyed + " gone=" + gone + " panels=" + panels + " drops=" + drops.size());
+            double carried = SolarPanelBlock.storedEnergy(panelStack);
+            if (keep) {
+                check(Math.abs(carried - fill) < 0.01, label + "_item_keeps_energy", "item=" + carried + " was=" + fill);
+                // place it again: the stored energy comes back
+                if (w.getBlockState(pos.below()).isAir()) {
+                    w.setBlock(pos.below(), Blocks.STONE.defaultBlockState(), 3);
+                }
+                fp.setItemInHand(InteractionHand.MAIN_HAND, panelStack.copy());
+                BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos.below()).add(0, 0.5, 0), Direction.UP, pos.below(), false);
+                var result = panelStack.useOn(new UseOnContext(fp, InteractionHand.MAIN_HAND, hit));
+                SolarPanelBlockEntity placed = panel(w, pos);
+                check(placed != null && Math.abs(placed.stored() - fill) < 0.01, label + "_placing_restores_energy",
+                    "result=" + result + " stored=" + (placed == null ? "no panel" : placed.stored()) + " want=" + fill);
+                if (placed != null) {
+                    check(placed.tier() == tier, label + "_placed_tier", String.valueOf(placed.tier()));
+                }
+            } else {
+                check(carried == 0 && !panelStack.has(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA), label + "_item_loses_energy",
+                    "item=" + carried + " hadData=" + panelStack.has(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA));
+            }
             if (tool[1].equals("charge")) {
                 check(batteries == 1, label + "_drops_charge_slot_battery", "batteries=" + batteries);
             }
+            // clear drops and the re-placed panel so the next case starts clean
+            w.getEntitiesOfClass(ItemEntity.class, box).forEach(e -> e.discard());
         }
+        // tooltip number: a wrench-picked-up Quantum item reports what it carries
+        ItemStack q = new ItemStack(SolarPanels.ITEMS.get(SolarPanelTier.QUANTUM).get());
+        check(SolarPanelBlock.storedEnergy(q) == 0, "plain_panel_item_carries_no_energy", "");
     }
 
     static void finish(MinecraftServer srv) {

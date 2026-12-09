@@ -38,6 +38,8 @@ public class SolarPanelBlockEntity extends BlockEntity implements IMultiEnergySo
     /** How often sky and weather are re-read. */
     private static final int CHECK_INTERVAL = 20;
     public static final int DATA_COUNT = 6;
+    /** Save key for the stored EU; also what a wrench-picked-up panel item carries. */
+    public static final String ENERGY_KEY = "Energy";
 
     private final SolarPanelTier tier;
     private final SimpleContainer charge = new SimpleContainer(1) {
@@ -153,6 +155,11 @@ public class SolarPanelBlockEntity extends BlockEntity implements IMultiEnergySo
         return this.stored;
     }
 
+    /** Sets the buffer directly (tests). */
+    public void setStored(double stored) {
+        this.stored = Math.max(0, Math.min(this.tier.capacity, stored));
+    }
+
     public double emittedTotal() {
         return this.emittedTotal;
     }
@@ -219,14 +226,14 @@ public class SolarPanelBlockEntity extends BlockEntity implements IMultiEnergySo
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        this.stored = Math.min(this.tier.capacity, Math.max(0, input.getDoubleOr("Energy", 0)));
+        this.stored = Math.min(this.tier.capacity, Math.max(0, input.getDoubleOr(ENERGY_KEY, 0)));
         this.charge.setItem(0, input.read("Charge", ItemStack.CODEC).orElse(ItemStack.EMPTY));
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putDouble("Energy", this.stored);
+        output.putDouble(ENERGY_KEY, this.stored);
         ItemStack stack = this.charge.getItem(0);
         if (!stack.isEmpty()) {
             output.store("Charge", ItemStack.CODEC, stack);

@@ -8,6 +8,8 @@ import me.kenny.ic2r.api.tile.IWrenchAble;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -15,6 +17,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -76,10 +79,27 @@ public class SolarPanelBlock extends BaseEntityBlock implements IWrenchAble {
         return true;
     }
 
-    /** The panel itself; the charge slot item is dropped by the block entity when the block goes away. */
+    /**
+     * The panel with its stored energy. IC2R wrenches and the Chonk Wrench reach this; the block's own loot table
+     * (pickaxe, explosions, anything else) drops a plain panel, so that way the stored energy is lost. The stored
+     * energy rides in the item's block entity data, which vanilla applies again when the panel is placed.
+     * The charge slot item is dropped by the block entity when the block goes away.
+     */
     @Override
     public List<ItemStack> getWrenchDrops(Level level, BlockPos pos, BlockState state, @Nullable BlockEntity be, Player player, int fortune) {
-        return List.of(new ItemStack(this));
+        ItemStack stack = new ItemStack(this);
+        if (be instanceof SolarPanelBlockEntity panel && panel.stored() > 0) {
+            CompoundTag tag = new CompoundTag();
+            tag.putDouble(SolarPanelBlockEntity.ENERGY_KEY, panel.stored());
+            stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(SolarPanels.BLOCK_ENTITY.get(), tag));
+        }
+        return List.of(stack);
+    }
+
+    /** EU stored in a panel item picked up with a wrench; 0 for a plain panel. */
+    public static double storedEnergy(ItemStack stack) {
+        TypedEntityData<BlockEntityType<?>> data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        return data == null ? 0 : data.copyTagWithoutId().getDoubleOr(SolarPanelBlockEntity.ENERGY_KEY, 0);
     }
 
     /** Item tooltip: day / night output and voltage. */
@@ -106,6 +126,10 @@ public class SolarPanelBlock extends BaseEntityBlock implements IWrenchAble {
         public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
             super.appendHoverText(stack, context, display, tooltip, flag);
             appendTooltip(this.tier, tooltip);
+            double stored = storedEnergy(stack);
+            if (stored > 0) {
+                tooltip.accept(Component.translatable("tooltip.chonk_recipes.solar_panel.stored", Math.round(stored), this.tier.capacity).withStyle(ChatFormatting.AQUA));
+            }
         }
     }
 }
