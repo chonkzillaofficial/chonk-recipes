@@ -73,6 +73,15 @@ neoForge {
             jvmArguments.add('-Xmx2G')
         }
 
+        // TEST ONLY: IC2R SlotArmor container check. Invoke: ./gradlew runSlotarmorTest
+        slotarmorTest {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-slotarmor-test')
+            systemProperty 'chonk.test', 'slotarmor'
+            jvmArguments.add('-Xmx2G')
+        }
+
         // Isolated dedicated-server harness for BC pipe facade removal.
         // Invoke: ./gradlew runFacadeTest
         facadeTest {
