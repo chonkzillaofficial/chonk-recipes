@@ -142,6 +142,25 @@ neoForge {
             jvmArguments.add('-Xmx3G')
         }
 
+        // Dedicated-server harness: the four solar panels into IC2R storage by day, night and rain,
+        // wrench / pickaxe pickup and recipes. Invoke: ./gradlew runSolarTest
+        solarTest {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-solar-test')
+            systemProperty 'chonk.test', 'solar'
+            jvmArguments.add('-Xmx2G')
+        }
+
+        // Client harness (xvfb): solar panel windows by day / night / rain / no sky, plus JEI pages
+        // when JEI is in run-solar-client/mods. Invoke: ./gradlew runSolarClient
+        solarClient {
+            client()
+            gameDirectory = project.file('run-solar-client')
+            systemProperty 'chonk.test', 'solarclient'
+            jvmArguments.add('-Xmx3G')
+        }
+
         // Dedicated-server harness for BC CE stacked-tank fluid settling.
         // Invoke: ./gradlew runTankstackTest
         tankstackTest {
