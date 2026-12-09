@@ -86,6 +86,26 @@ Stairs, slabs, and walls for reinforced stone, plus smooth, polished, brick, cra
 - **Obsidian Diamond Pipe:** an obsidian pipe with a 9-slot whitelist/blacklist filter for what it picks up.
 - **Engineered Wooden Extraction Pipe** (item and fluid): behaves like a wooden pipe with four redstone engines built in, with no engines needed. It has a 10/16 housing so it looks a little bulkier than a regular BC pipe; the connections stay 8/16 so they meet a normal pipe flush. The housing shows lit redstone when Extraction is on. Right-click opens an Extraction ON/OFF button; new pipes start OFF. Recipe: engines in the corners, iron gears on the edges, a wooden pipe in the centre.
 
+### Solar panels
+
+Four IndustrialCraft 2: Refactored generators that sit in the EU energy net like IC2R's own Solar Panel. They need open sky (glass is fine), make their day output in daylight, and their night output at night or in rain/snow.
+
+| Panel | Day | Night / rain | Output | Buffer |
+| --- | --- | --- | --- | --- |
+| Advanced Solar Panel | 8 EU/t | 1 EU/t | LV (32) | 1,000 EU |
+| Hybrid Solar Panel | 64 EU/t | 8 EU/t | MV (128) | 8,000 EU |
+| Ultimate Solar Panel | 512 EU/t | 64 EU/t | HV (512) | 64,000 EU |
+| Quantum Solar Panel | 2048 EU/t | 256 EU/t | EV (2048) | 256,000 EU |
+
+Right-click opens a window with the current output, day/night/weather status, the buffer, and a slot that charges an EU item. Pick them up with an IC2R wrench, the Chonk Wrench, or a pickaxe.
+
+Recipes (shaped):
+
+- **Advanced:** 4 IC2R Solar Panels in the corners, 2 Reinforced Glass (top/bottom middle), 2 Advanced Alloy (sides), Advanced Circuit in the centre.
+- **Hybrid:** top row Carbon Plate, Lapis Block, Carbon Plate; 4 Advanced Solar Panels on the sides and bottom corners; Advanced Circuit in the centre; MV Transformer bottom middle.
+- **Ultimate:** top row Iridium Reinforced Plate, Lapotron Crystal, Iridium Reinforced Plate; 4 Hybrid Solar Panels; Advanced Circuit in the centre; HV Transformer bottom middle.
+- **Quantum:** top row Iridium Reinforced Plate, Lapotron Crystal, Iridium Reinforced Plate; 4 Ultimate Solar Panels; a second Lapotron Crystal in the centre; EV Transformer bottom middle.
+
 ### Flashlight Upgrade
 
 A Sophisticated Backpacks upgrade (tagged so it fits upgrade slots) that shines a smooth dynamic light around you when it is installed in a worn or held backpack and toggled on. Strength is 15 at the source and falls off over about 7.75 blocks. Toggle it with the backpack's existing upgrade switch or upgrade keybinds. Only one flashlight can be installed in a given backpack. Other players see the light only if they also have this mod.
