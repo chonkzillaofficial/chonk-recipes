@@ -5,7 +5,6 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "StandardMachineWashingMixin",
-    "SlotArmorMixin",
     "Ic2rTileEntityBlockWrenchMixin",
     "MachineRecipeHelperDurabilityMixin"
   ],
