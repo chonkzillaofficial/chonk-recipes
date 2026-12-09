@@ -3,7 +3,7 @@
   "category": "redstone",
   "key": {
     "P": "ic2r:carbon_plate",
-    "L": "minecraft:lapis_block",
+    "L": "ic2r:lapotron_crystal",
     "A": "chonk_recipes:advanced_solar_panel",
     "C": "ic2r:advanced_circuit",
     "M": "ic2r:mv_transformer"

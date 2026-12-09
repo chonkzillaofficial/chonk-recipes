@@ -278,7 +278,7 @@ public final class SolarPanelTest {
         Item iridium = item("ic2r:iridium");
         Item lapotron = item("ic2r:lapotron_crystal");
         checkRecipe(srv, w, "advanced_solar_panel", adv, solar, glass, solar, alloy, circuit, alloy, solar, glass, solar);
-        checkRecipe(srv, w, "hybrid_solar_panel", hyb, carbon, Items.LAPIS_BLOCK, carbon, adv, circuit, adv, adv, item("ic2r:mv_transformer"), adv);
+        checkRecipe(srv, w, "hybrid_solar_panel", hyb, carbon, lapotron, carbon, adv, circuit, adv, adv, item("ic2r:mv_transformer"), adv);
         checkRecipe(srv, w, "ultimate_solar_panel", ult, iridium, lapotron, iridium, hyb, circuit, hyb, hyb, item("ic2r:hv_transformer"), hyb);
         checkRecipe(srv, w, "quantum_solar_panel", qua, iridium, lapotron, iridium, ult, lapotron, ult, ult, item("ic2r:ev_transformer"), ult);
     }

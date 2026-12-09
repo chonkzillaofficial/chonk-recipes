@@ -104,7 +104,7 @@ Right-click opens a window with the current output, day/night/weather status, th
 Recipes (shaped):
 
 - **Advanced:** 4 IC2R Solar Panels in the corners, 2 Reinforced Glass (top/bottom middle), 2 Advanced Alloy (sides), Advanced Circuit in the centre.
-- **Hybrid:** top row Carbon Plate, Lapis Block, Carbon Plate; 4 Advanced Solar Panels on the sides and bottom corners; Advanced Circuit in the centre; MV Transformer bottom middle.
+- **Hybrid:** top row Carbon Plate, Lapotron Crystal, Carbon Plate; 4 Advanced Solar Panels on the sides and bottom corners; Advanced Circuit in the centre; MV Transformer bottom middle.
 - **Ultimate:** top row Iridium Reinforced Plate, Lapotron Crystal, Iridium Reinforced Plate; 4 Hybrid Solar Panels; Advanced Circuit in the centre; HV Transformer bottom middle.
 - **Quantum:** top row Iridium Reinforced Plate, Lapotron Crystal, Iridium Reinforced Plate; 4 Ultimate Solar Panels; a second Lapotron Crystal in the centre; EV Transformer bottom middle.
 
