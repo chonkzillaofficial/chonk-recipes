@@ -96,7 +96,7 @@
   "tooltip.chonk_recipes.solar_panel.voltage_multi": "Output: %s, %s packets of up to %s EU per tick",
   "tooltip.chonk_recipes.solar_panel.buffer": "Buffer: %s EU",
   "tooltip.chonk_recipes.solar_panel.stored": "Stored: %s / %s EU",
-  "gui.chonk_recipes.solar_panel.output": "Generating: %s EU/t (%s)",
+  "gui.chonk_recipes.solar_panel.output": "Output: %s EU/t (%s)",
   "gui.chonk_recipes.solar_panel.status.day": "Daylight",
   "gui.chonk_recipes.solar_panel.status.night": "Night",
   "gui.chonk_recipes.solar_panel.status.rain": "Bad weather",
