@@ -93,6 +93,7 @@
   "block.chonk_recipes.quantum_solar_panel": "Quantum Solar Panel",
   "tooltip.chonk_recipes.solar_panel.output": "Day: %s EU/t, Night or rain: %s EU/t",
   "tooltip.chonk_recipes.solar_panel.voltage": "Output: %s (max %s EU/packet)",
+  "tooltip.chonk_recipes.solar_panel.voltage_multi": "Output: %s, %s packets of up to %s EU per tick",
   "tooltip.chonk_recipes.solar_panel.buffer": "Buffer: %s EU",
   "gui.chonk_recipes.solar_panel.output": "Generating: %s EU/t (%s)",
   "gui.chonk_recipes.solar_panel.status.day": "Daylight",

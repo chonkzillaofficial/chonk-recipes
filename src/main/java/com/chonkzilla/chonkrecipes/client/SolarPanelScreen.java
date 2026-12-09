@@ -65,7 +65,7 @@ public class SolarPanelScreen extends AbstractContainerScreen<SolarPanelMenu> {
             case SolarPanelBlockEntity.STATUS_RAIN -> "rain";
             default -> "no_sky";
         };
-        g.text(this.font, Component.translatable("gui.chonk_recipes.solar_panel.output", this.menu.output(), tier.voltageName()), 26, 19, TEXT, false);
+        g.text(this.font, Component.translatable("gui.chonk_recipes.solar_panel.output", this.menu.output(), tier.voltageLabel()), 26, 19, TEXT, false);
         g.text(this.font, Component.translatable("gui.chonk_recipes.solar_panel.status." + key), 26, 30, color, false);
         g.text(this.font, Component.translatable("gui.chonk_recipes.solar_panel.stored", this.menu.stored(), tier.capacity), 8, 58, TEXT, false);
     }

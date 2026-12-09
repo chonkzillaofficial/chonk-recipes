@@ -85,7 +85,11 @@ public class SolarPanelBlock extends BaseEntityBlock implements IWrenchAble {
     /** Item tooltip: day / night output and voltage. */
     public static void appendTooltip(SolarPanelTier tier, Consumer<Component> tooltip) {
         tooltip.accept(Component.translatable("tooltip.chonk_recipes.solar_panel.output", tier.dayOutput, tier.nightOutput).withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable("tooltip.chonk_recipes.solar_panel.voltage", tier.voltageName(), tier.maxPacket()).withStyle(ChatFormatting.GRAY));
+        if (tier.packets > 1) {
+            tooltip.accept(Component.translatable("tooltip.chonk_recipes.solar_panel.voltage_multi", tier.voltageName(), tier.packets, tier.maxPacket()).withStyle(ChatFormatting.GRAY));
+        } else {
+            tooltip.accept(Component.translatable("tooltip.chonk_recipes.solar_panel.voltage", tier.voltageName(), tier.maxPacket()).withStyle(ChatFormatting.GRAY));
+        }
         tooltip.accept(Component.translatable("tooltip.chonk_recipes.solar_panel.buffer", tier.capacity).withStyle(ChatFormatting.GRAY));
     }
 

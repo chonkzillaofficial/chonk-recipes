@@ -115,7 +115,7 @@ Only versions published on CurseForge are tagged releases. Everything under
 ### Advanced solar panels (1.1.21-dev)
 
 - Four new IC2R generators: Advanced (8 EU/t day, 1 night, LV), Hybrid (64 / 8,
-  MV), Ultimate (512 / 64, HV) and Quantum (2048 / 256, EV) Solar Panels. They
+  MV), Ultimate (512 / 64, HV) and Quantum (4096 / 512, EV x2 packets) Solar Panels. They
   need open sky, make their day output in daylight and their night output at
   night or in rain/snow (biomes where it never rains, such as deserts, stay on
   day output). EU only, through IC2R cables or straight into IC2R storage.

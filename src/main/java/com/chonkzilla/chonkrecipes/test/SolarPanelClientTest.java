@@ -283,7 +283,7 @@ public final class SolarPanelClientTest {
             sp().teleportTo(level(), o.getX() + 4.5, o.getY() + 4.2, o.getZ() + 5.5, Set.of(), 180f, 30f, false);
         }), 100, "solar_1_panels_day.png", () -> "PASS build: 4 panels on MFSUs + roofed hybrid"));
         steps.add(new Step("gui_quantum_day", () -> open(panels[3]), 50, "solar_2_quantum_gui_day.png",
-            guiCheck("gui_quantum_day", 2048, SolarPanelBlockEntity.STATUS_DAY)));
+            guiCheck("gui_quantum_day", 4096, SolarPanelBlockEntity.STATUS_DAY)));
         steps.add(new Step("gui_advanced_day", () -> open(panels[0]), 50, "solar_3_advanced_gui_day.png",
             guiCheck("gui_advanced_day", 8, SolarPanelBlockEntity.STATUS_DAY)));
         steps.add(new Step("gui_lone_buffer", () -> open(lone), 50, "solar_3b_ultimate_gui_buffer_filling.png",

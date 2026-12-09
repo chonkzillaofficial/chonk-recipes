@@ -197,6 +197,7 @@ public final class SolarPanelTest {
             long delta = stored(w, storagePos.get(tier)) - storageStart.get(tier);
             int expect = (day ? tier.dayOutput : tier.nightOutput) * MEASURE_TICKS;
             SolarPanelBlockEntity be = panel(w, panelPos.get(tier));
+            check(w.getBlockState(storagePos.get(tier)).is(block("ic2r:mfsu")), label + "_" + tier.id + "_mfsu_survives", "");
             // One tick of slack either side for where the energy net packet lands.
             int slack = (day ? tier.dayOutput : tier.nightOutput) * 2;
             check(Math.abs(delta - expect) <= slack, label + "_" + tier.id + "_into_mfsu",

@@ -2,7 +2,7 @@ package com.chonkzilla.chonkrecipes.solar;
 
 import me.kenny.ic2r.api.energy.EnergyNet;
 import me.kenny.ic2r.api.energy.tile.IEnergyAcceptor;
-import me.kenny.ic2r.api.energy.tile.IEnergySource;
+import me.kenny.ic2r.api.energy.tile.IMultiEnergySource;
 import me.kenny.ic2r.api.item.ElectricItem;
 
 import net.minecraft.core.BlockPos;
@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * Energy goes into a small buffer; the charge slot is topped up first, then the
  * energy net draws the rest in packets no larger than the panel's voltage tier.
  */
-public class SolarPanelBlockEntity extends BlockEntity implements IEnergySource, MenuProvider {
+public class SolarPanelBlockEntity extends BlockEntity implements IMultiEnergySource, MenuProvider {
     public static final int STATUS_NO_SKY = 0;
     public static final int STATUS_DAY = 1;
     public static final int STATUS_NIGHT = 2;
@@ -169,7 +169,7 @@ public class SolarPanelBlockEntity extends BlockEntity implements IEnergySource,
 
     @Override
     public double getOfferedEnergy() {
-        return Math.min(this.stored, this.tier.maxPacket());
+        return Math.min(this.stored, this.tier.maxPerTick());
     }
 
     @Override
@@ -181,6 +181,16 @@ public class SolarPanelBlockEntity extends BlockEntity implements IEnergySource,
     @Override
     public int getSourceTier() {
         return this.tier.sourceTier;
+    }
+
+    @Override
+    public boolean sendMultipleEnergyPackets() {
+        return this.tier.packets > 1;
+    }
+
+    @Override
+    public int getMultipleEnergyPacketAmount() {
+        return this.tier.packets;
     }
 
     @Override

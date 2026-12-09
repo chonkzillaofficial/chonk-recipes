@@ -84,7 +84,9 @@ Stairs, slabs, and walls for reinforced stone, plus smooth, polished, brick, cra
 ### BuildCraft pipes
 
 - **Obsidian Diamond Pipe:** an obsidian pipe with a 9-slot whitelist/blacklist filter for what it picks up.
-- **Engineered Wooden Extraction Pipe** (item and fluid): behaves like a wooden pipe with four redstone engines built in, with no engines needed. It has a 10/16 housing so it looks a little bulkier than a regular BC pipe; the connections stay 8/16 so they meet a normal pipe flush. The housing shows lit redstone when Extraction is on. Right-click opens an Extraction ON/OFF button; new pipes start OFF. Recipe: engines in the corners, iron gears on the edges, a wooden pipe in the centre.
+- **Engineered Wooden Extraction Pipe** (item and fluid): behaves like a wooden pipe with four redstone engines built in, with no engines needed. It has a 10/16 housing so it looks a little bulkier than a regular BC pipe; the connections stay 8/16 so they meet a normal pipe flush. The housing shows lit redstone when Extraction is on. The Quantum panel makes more than one EV packet (2048 EU) can carry, so it sends two EV packets every tick. IC2R's tier maths does go to tier 5 (8192 EU), but nothing in IC2R accepts more than 2048 per packet, so an EV cable, MFSU, transformer or machine takes Quantum power as normal.
+
+Right-click opens an Extraction ON/OFF button; new pipes start OFF. Recipe: engines in the corners, iron gears on the edges, a wooden pipe in the centre.
 
 ### Solar panels
 
@@ -95,7 +97,7 @@ Four IndustrialCraft 2: Refactored generators that sit in the EU energy net like
 | Advanced Solar Panel | 8 EU/t | 1 EU/t | LV (32) | 1,000 EU |
 | Hybrid Solar Panel | 64 EU/t | 8 EU/t | MV (128) | 8,000 EU |
 | Ultimate Solar Panel | 512 EU/t | 64 EU/t | HV (512) | 64,000 EU |
-| Quantum Solar Panel | 2048 EU/t | 256 EU/t | EV (2048) | 256,000 EU |
+| Quantum Solar Panel | 4096 EU/t | 512 EU/t | EV, 2 packets of 2048 per tick | 512,000 EU |
 
 Right-click opens a window with the current output, day/night/weather status, the buffer, and a slot that charges an EU item. Pick them up with an IC2R wrench, the Chonk Wrench, or a pickaxe.
 
