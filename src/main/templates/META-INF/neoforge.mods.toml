@@ -44,7 +44,7 @@ requiredMods=["buildcraftbuilders"]
 [[dependencies.${mod_id}]]
     modId="ic2r"
     type="required"
-    versionRange="[26.3.11,)"
+    versionRange="[26.3.12,)"
     ordering="AFTER"
     side="BOTH"
     reason="The macerator recipe uses the ic2r:macerator recipe type, and sulfur dust comes from IndustrialCraft 2: Refactored. Asset overrides for nano/quantum trim item models must load after IC2R."
