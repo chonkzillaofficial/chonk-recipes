@@ -99,7 +99,7 @@ Four IndustrialCraft 2: Refactored generators that sit in the EU energy net like
 | Ultimate Solar Panel | 512 EU/t | 64 EU/t | HV (512) | 64,000 EU |
 | Quantum Solar Panel | 4096 EU/t | 512 EU/t | EV, 2 packets of 2048 per tick | 512,000 EU |
 
-Right-click opens a window with the current output, day/night/weather status, the buffer, and a slot that charges an EU item. Pick them up with an IC2R wrench, the Chonk Wrench, or a pickaxe.
+Right-click opens a window with the current output, day/night/weather status, the buffer, and a slot that charges an EU item. Pick them up with an IC2R wrench or the Chonk Wrench to keep the stored energy: it stays in the item (shown in its tooltip) and is restored when you place the panel again. Breaking a panel with a pickaxe or anything else drops the panel but the stored energy is lost.
 
 Recipes (shaped):
 

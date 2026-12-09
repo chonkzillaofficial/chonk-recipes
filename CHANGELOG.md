@@ -112,7 +112,7 @@ Only versions published on CurseForge are tagged releases. Everything under
   `roundRobinSkipMissing` synced config. Minimum BuildCraft version is 8.0.33.
   The quarry XP hook and engineered-pipe mixins are unchanged.
 
-### Advanced solar panels (1.1.21-dev)
+### Advanced solar panels (1.1.22-dev)
 
 - Four new IC2R generators: Advanced (8 EU/t day, 1 night, LV), Hybrid (64 / 8,
   MV), Ultimate (512 / 64, HV) and Quantum (4096 / 512, EV x2 packets) Solar Panels. They
@@ -121,7 +121,10 @@ Only versions published on CurseForge are tagged releases. Everything under
   day output). EU only, through IC2R cables or straight into IC2R storage.
 - Each panel has a small buffer (125 ticks of day output), a charge slot for an
   EU item, and a window showing output, day/night/rain/no-sky and the buffer.
-- IC2R wrenches, the Chonk Wrench and a pickaxe all pick the panels up.
+- IC2R wrenches and the Chonk Wrench pick a panel up with its stored energy kept
+  in the item (the tooltip shows it, placing the panel restores it). A pickaxe or
+  any other break drops the panel but the stored energy is lost. A battery in the
+  charge slot always drops.
 - Recipes go up the chain from IC2R's Solar Panel using only IC2R and vanilla
   items; JEI shows them as normal crafting recipes.
 - New dev harnesses `runSolarTest` and `runSolarClient`.
