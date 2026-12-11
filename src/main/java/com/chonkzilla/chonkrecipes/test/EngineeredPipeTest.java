@@ -345,6 +345,13 @@ public final class EngineeredPipeTest {
 
     @SubscribeEvent
     public static void onTick(ServerTickEvent.Post event) {
+        if (rotationWait > 0) {
+            if (--rotationWait == 0) {
+                evaluateRotation();
+                finish(event.getServer());
+            }
+            return;
+        }
         if (!running) {
             return;
         }
@@ -374,7 +381,6 @@ public final class EngineeredPipeTest {
         if (tick >= TOTAL_TICKS) {
             running = false;
             evaluate();
-            finish(event.getServer());
         }
     }
 
@@ -420,6 +426,45 @@ public final class EngineeredPipeTest {
         double ib2 = itemBase.windows.size() > 1 ? itemBase.windows.get(1) / (double) WINDOW * 20.0 : 0;
         check(ie > 0 && ie2 >= ie * 0.9, "engineered_item_no_warmup",
             String.format("engineeredSecondWindow=%.2f/s (steady %.2f) baselineSecondWindow=%.2f/s (steady %.2f)", ie2, ie, ib2, ib));
+        // Extraction-face marker: only the face the pipe extracts from, only while ON.
+        for (Rig r : new Rig[] {itemEng, fluidEng}) {
+            PipeBehaviourEngineeredWood b = (PipeBehaviourEngineeredWood) r.pipe.getPipe().getBehaviour();
+            String bad = EngineeredPipeTexCheck.verify(b, true);
+            check(b.isEnabled() && b.getCurrentDir() != null && bad == null, r.name + "_ring_on_extraction_side_while_on",
+                bad == null ? EngineeredPipeTexCheck.describe(b) : bad);
+            // A second inventory north of the pipe gives the extraction side somewhere to go;
+            // the rotation is checked a few ticks later, once the pipe has seen the new connection.
+            level.setBlock(r.pipePos.north(), r.fluid ? BCFactoryBlocks.TANK_BLOCK.get().defaultBlockState() : Blocks.CHEST.defaultBlockState(), 3);
+            rotationBefore.put(r, b.getCurrentDir());
+        }
+        rotationWait = 10;
+    }
+
+    static final java.util.Map<Rig, Direction> rotationBefore = new java.util.HashMap<>();
+    static int rotationWait;
+
+    static void evaluateRotation() {
+        Rig itemEng = rigs.get(1), fluidEng = rigs.get(3);
+        Rig itemOff = rigs.get(4), fluidOff = rigs.get(5);
+        for (Rig r : new Rig[] {itemEng, fluidEng}) {
+            PipeBehaviourEngineeredWood b = (PipeBehaviourEngineeredWood) r.pipe.getPipe().getBehaviour();
+            Direction before = rotationBefore.get(r);
+            boolean rotated = b.advanceFacing();
+            String badRot = EngineeredPipeTexCheck.verify(b, true);
+            check(rotated && b.getCurrentDir() != before && badRot == null, r.name + "_ring_follows_rotation",
+                "rotated=" + rotated + " " + before + " -> " + b.getCurrentDir() + " " + EngineeredPipeTexCheck.describe(b));
+            b.setEnabled(false);
+            String badOff = EngineeredPipeTexCheck.verify(b, false);
+            check(badOff == null, r.name + "_ring_still_on_extraction_side_when_toggled_off", badOff == null ? EngineeredPipeTexCheck.describe(b) : badOff);
+            b.setEnabled(true);
+            String badOn = EngineeredPipeTexCheck.verify(b, true);
+            check(badOn == null, r.name + "_ring_on_extraction_side_when_toggled_on", badOn == null ? EngineeredPipeTexCheck.describe(b) : badOn);
+        }
+        for (Rig r : new Rig[] {itemOff, fluidOff}) {
+            PipeBehaviourEngineeredWood b = (PipeBehaviourEngineeredWood) r.pipe.getPipe().getBehaviour();
+            String bad = EngineeredPipeTexCheck.verify(b, false);
+            check(!b.isEnabled() && bad == null, r.name + "_ring_on_extraction_side_while_off", bad == null ? EngineeredPipeTexCheck.describe(b) : bad);
+        }
     }
 
     static void finish(MinecraftServer srv) {

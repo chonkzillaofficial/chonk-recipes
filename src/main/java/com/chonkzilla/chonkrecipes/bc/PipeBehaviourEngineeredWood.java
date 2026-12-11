@@ -53,6 +53,8 @@ public class PipeBehaviourEngineeredWood extends PipeBehaviourWood implements Me
 
     /** BC model-key face tex when Extraction is on (index {@link EngineeredPipeGeometry#TEX_INDEX_ON}). */
     private static final PipeFaceTex TEX_ON = PipeFaceTex.get(EngineeredPipeGeometry.TEX_INDEX_ON);
+    /** Face tex for the side the pipe extracts from, ON or OFF (BuildCraft wooden pipe "_filled"). */
+    private static final PipeFaceTex TEX_FILLED = PipeFaceTex.get(EngineeredPipeGeometry.TEX_INDEX_FILLED);
 
     public boolean enabled = false;
     private final long[] enginePower = new long[VIRTUAL_ENGINES];
@@ -111,6 +113,9 @@ public class PipeBehaviourEngineeredWood extends PipeBehaviourWood implements Me
 
     @Override
     public PipeFaceTex getTextureData(Direction face) {
+        if (face != null && face == getCurrentDir()) {
+            return TEX_FILLED;
+        }
         return this.enabled ? TEX_ON : super.getTextureData(face);
     }
 

@@ -344,6 +344,118 @@ public final class EngineeredPipeClientTest {
             server(() -> sp().teleportTo(level(), pipePos.getX() + 0.2, pipePos.getY() + 2.15, pipePos.getZ() + 3.35, Set.of(), 195f, 32f, false));
         }, 40, "engpipe_6_bulk_compare.png", () -> "PASS bulky pipe photographed next to a regular wooden pipe"));
         buildRealUseSteps();
+        // Positions depend on the world origin chosen by the build step, so the showcase is queued once that has run.
+        steps.add(new Step("queue showcase", EngineeredPipeClientTest::buildShowcaseSteps, 2, null, null));
+    }
+
+    // ---- Extraction-face marker showcase: item and fluid pipes, ON and OFF, next to a chest or tank ----
+
+    private static void look(double ex, double ey, double ez, double tx, double ty, double tz) {
+        double dx = tx - ex, dy = ty - ey, dz = tz - ez;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        server(() -> sp().teleportTo(level(), ex, ey - 1.62, ez, Set.of(), yaw, pitch, false));
+    }
+
+    private static void showcaseShots(List<Step> out, String unit, BlockPos p) {
+        double cx = p.getX() + 0.5, cy = p.getY() + 0.5, cz = p.getZ() + 0.5;
+        out.add(new Step(unit + " north", () -> look(cx - 0.3, cy + 1.2, cz - 2.2, cx - 0.4, cy, cz), 30, "engpipe_show_" + unit + "_1_north.png", null));
+        out.add(new Step(unit + " top", () -> look(cx - 0.5, cy + 2.0, cz - 1.0, cx - 0.4, cy, cz), 30, "engpipe_show_" + unit + "_2_top.png", null));
+        out.add(new Step(unit + " close", () -> look(cx - 0.2, cy + 0.7, cz - 1.25, cx - 0.4, cy, cz), 30, "engpipe_show_" + unit + "_3_close.png", null));
+        // Output side: from the north-east, looking at the stub to the wooden pipe on the east.
+        out.add(new Step(unit + " output", () -> look(cx + 2.4, cy + 1.4, cz - 1.9, cx + 0.9, cy, cz), 30, "engpipe_show_" + unit + "_4_output.png", null));
+        out.add(new Step(unit + " output top", () -> look(cx + 1.6, cy + 2.3, cz - 1.3, cx + 0.8, cy, cz), 30, "engpipe_show_" + unit + "_5_output_top.png", null));
+    }
+
+    private static void buildShowcaseSteps() {
+        final BlockPos o = pipePos.offset(1, -1, 0);
+        final int rowItem = 9, rowFluid = 14;
+        final BlockPos itemOn = o.offset(0, 1, rowItem), itemOff = o.offset(5, 1, rowItem), itemRot = o.offset(10, 1, rowItem);
+        final BlockPos fluidOn = o.offset(0, 1, rowFluid), fluidOff = o.offset(5, 1, rowFluid), fluidRot = o.offset(10, 1, rowFluid);
+        steps.add(new Step("showcase build", () -> {
+            server(() -> {
+                for (int x = -3; x <= 14; x++) {
+                    for (int z = rowItem - 3; z <= rowFluid + 3; z++) {
+                        level().setBlock(o.offset(x, 0, z), Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+                        for (int y = 1; y <= 4; y++) {
+                            level().setBlock(o.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+                        }
+                    }
+                }
+                for (BlockPos p : new BlockPos[] {itemOn, itemOff, itemRot}) {
+                    level().setBlock(p.west(), Blocks.CHEST.defaultBlockState(), 3);
+                    placePipe(p, new ItemStack(EngineeredPipes.ITEM.get()));
+                    placePipe(p.east(), new ItemStack(BCTransportItems.PIPE_ITEM_WOOD.get()));
+                }
+                for (BlockPos p : new BlockPos[] {fluidOn, fluidOff, fluidRot}) {
+                    level().setBlock(p.west(), BCFactoryBlocks.TANK_BLOCK.get().defaultBlockState(), 3);
+                    placePipe(p, new ItemStack(EngineeredPipes.FLUID.get()));
+                    placePipe(p.east(), new ItemStack(BCTransportItems.PIPE_FLUID_WOOD.get()));
+                }
+                // Second source north of the rotation pipes so the extraction side can move.
+                level().setBlock(itemRot.north(), Blocks.CHEST.defaultBlockState(), 3);
+                level().setBlock(fluidRot.north(), BCFactoryBlocks.TANK_BLOCK.get().defaultBlockState(), 3);
+                for (BlockPos p : new BlockPos[] {itemOn, itemOff, itemRot, fluidOn, fluidOff, fluidRot}) {
+                    for (BlockPos q : new BlockPos[] {p, p.east()}) {
+                        if (level().getBlockEntity(q) instanceof TilePipeHolder t) {
+                            t.neighbourBlockChanged(level().getBlockState(q), q, false);
+                        }
+                    }
+                }
+                for (BlockPos p : new BlockPos[] {itemOn, itemRot, fluidOn, fluidRot}) {
+                    serverBehaviour(p).setEnabled(true);
+                }
+                sp().setGameMode(GameType.CREATIVE);
+                sp().getAbilities().flying = true;
+                sp().onUpdateAbilities();
+            });
+        }, 40, null, () -> {
+            StringBuilder sb = new StringBuilder();
+            boolean ok = true;
+            for (BlockPos p : new BlockPos[] {itemOn, itemOff, itemRot, fluidOn, fluidOff, fluidRot}) {
+                PipeBehaviourEngineeredWood b = server(() -> serverBehaviour(p));
+                if (b == null) {
+                    sb.append(" [").append(p).append(" -> ").append(server(() -> String.valueOf(level().getBlockEntity(p)) + "/" + level().getBlockState(p).getBlock())).append(']');
+                    ok = false;
+                    continue;
+                }
+                boolean on = p == itemOn || p == itemRot || p == fluidOn || p == fluidRot;
+                String bad = EngineeredPipeTexCheck.verify(b, on);
+                ok &= bad == null && b.isEnabled() == on && (!on || b.getCurrentDir() == Direction.WEST);
+                sb.append(' ').append(EngineeredPipeTexCheck.describe(b));
+            }
+            return (ok ? "PASS" : "FAIL") + " showcase built, markers (server):" + sb;
+        }));
+        List<Step> shots = new ArrayList<>();
+        showcaseShots(shots, "item_on", itemOn);
+        showcaseShots(shots, "item_off", itemOff);
+        showcaseShots(shots, "fluid_on", fluidOn);
+        showcaseShots(shots, "fluid_off", fluidOff);
+        steps.addAll(shots);
+        // Extraction side moves when the pipe is rotated: west -> north.
+        for (int r = 0; r < 2; r++) {
+            final boolean item = r == 0;
+            final BlockPos p = item ? itemRot : fluidRot;
+            final String nm = item ? "item_rot" : "fluid_rot";
+            steps.add(new Step(nm + " before", () -> look(p.getX() + 0.5 - 1.0, p.getY() + 2.4, p.getZ() + 0.5 + 1.6, p.getX() + 0.5 - 0.3, p.getY() + 0.6, p.getZ() + 0.5 - 0.3), 30,
+                "engpipe_show_" + nm + "_1_west.png", () -> "INFO " + nm + " before: " + server(() -> EngineeredPipeTexCheck.describe(serverBehaviour(p)))));
+            steps.add(new Step(nm + " off", () -> server(() -> serverBehaviour(p).setEnabled(false)), 30,
+                "engpipe_show_" + nm + "_0_west_off.png", () -> "INFO " + nm + " off: " + server(() -> EngineeredPipeTexCheck.describe(serverBehaviour(p)))));
+            steps.add(new Step(nm + " on again", () -> server(() -> serverBehaviour(p).setEnabled(true)), 10, null, null));
+            steps.add(new Step(nm + " rotate", () -> server(() -> serverBehaviour(p).advanceFacing()), 30,
+                "engpipe_show_" + nm + "_2_after_rotate.png", () -> {
+                    PipeBehaviourEngineeredWood b = server(() -> serverBehaviour(p));
+                    String bad = EngineeredPipeTexCheck.verify(b, true);
+                    return (bad == null && b.getCurrentDir() == Direction.NORTH ? "PASS" : "FAIL") + " " + nm + " marker moved to the new extraction side: "
+                        + EngineeredPipeTexCheck.describe(b);
+                }));
+            steps.add(new Step(nm + " north view on", () -> { server(() -> serverBehaviour(p).setEnabled(true)); look(p.getX() + 0.5 - 1.2, p.getY() + 2.2, p.getZ() + 0.5 - 1.9, p.getX() + 0.5 - 0.2, p.getY() + 0.55, p.getZ() + 0.5 - 0.4); }, 30,
+                "engpipe_show_" + nm + "_4_after_rotate_north_view.png", null));
+            steps.add(new Step(nm + " north view off", () -> server(() -> serverBehaviour(p).setEnabled(false)), 30,
+                "engpipe_show_" + nm + "_5_after_rotate_north_view_off.png", null));
+            steps.add(new Step(nm + " rotate off", () -> server(() -> serverBehaviour(p).setEnabled(false)), 30,
+                "engpipe_show_" + nm + "_3_after_rotate_off.png", () -> "INFO " + nm + " after rotate off: " + server(() -> EngineeredPipeTexCheck.describe(serverBehaviour(p)))));
+        }
     }
 
     // ---- Real-use path: survival player, real right-click packet, real OS mouse click, wrenches ----

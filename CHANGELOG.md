@@ -112,6 +112,15 @@ Only versions published on CurseForge are tagged releases. Everything under
   `roundRobinSkipMissing` synced config. Minimum BuildCraft version is 8.0.33.
   The quarry XP hook and engineered-pipe mixins are unchanged.
 
+### Engineered pipe extraction-side ring (1.1.24-dev)
+
+- The Engineered Wooden Extraction Pipe (item and fluid) now shows the gray metal band at the end of
+  the connection stub only on the side it extracts from. The output side and every other connected side
+  have a plain wooden stub.
+- The ring follows the extraction side when a wrench or the pipe itself rotates it, both while Extraction
+  is ON and while it is OFF. The ON and OFF housing looks are unchanged from 1.1.23.
+- Works in multiplayer: the extraction side and the ON state were already synced.
+
 ### Engineered pipe button fix (1.1.23-dev)
 
 - The Engineered Wooden Extraction Pipe's on/off button now fires on press. It used to fire

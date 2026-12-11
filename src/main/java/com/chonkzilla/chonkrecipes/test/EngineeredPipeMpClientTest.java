@@ -292,6 +292,7 @@ public final class EngineeredPipeMpClientTest {
                 }
             }, 40, null, () -> (guiOn() == wantOn ? "PASS" : "FAIL") + " tick-separated press/release (>=4 ticks) toggles " + (wantOn ? "ON" : "OFF")
                 + ", before=" + lastBefore + " after=" + guiOn()));
+            steps.add(new Step("client faces " + k, () -> {}, 2, null, () -> texResult("main pipe " + (wantOn ? "ON" : "OFF"), wantOn)));
         }
         steps.add(new Step("close", () -> mc().player.closeContainer(), 10, null, null));
         BlockPos[] extra = {EngineeredPipeMpServerTest.LONE_ITEM, EngineeredPipeMpServerTest.FLUID_TANK};
@@ -309,6 +310,7 @@ public final class EngineeredPipeMpClientTest {
                     osClick(s.mainGui.rootElement.getX() + 110, s.mainGui.rootElement.getY() + 29);
                 }
             }, 60, null, () -> (guiOn() != lastBefore ? "PASS" : "FAIL") + " " + nm + " toggles, before=" + lastBefore + " after=" + guiOn()));
+            steps.add(new Step("client faces " + nm, () -> {}, 2, null, () -> texResult(nm + " ON", true)));
             steps.add(new Step("close " + nm, () -> mc().player.closeContainer(), 10, null, null));
         }
         steps.add(new Step("retarget main", () -> target = PIPE, 5, null, null));
@@ -329,5 +331,42 @@ public final class EngineeredPipeMpClientTest {
                     + (opened ? " (gui opened instead)" : "");
             }));
         }
+        // Extraction-side ring over multiplayer: turn the main pipe ON, then rotate it with a wrench; the
+        // client must show the marker on exactly the new extraction face.
+        steps.add(new Step("marker: open", () -> {
+            if (!(mc().gui.screen() instanceof EngineeredPipeScreen)) {
+                rightClick(8);
+            }
+        }, 25, null, null));
+        steps.add(new Step("marker: turn on", () -> {
+            if (mc().gui.screen() instanceof EngineeredPipeScreen s && !guiOn()) {
+                osClick(s.mainGui.rootElement.getX() + 110, s.mainGui.rootElement.getY() + 29);
+            }
+        }, 60, null, () -> {
+            mc().player.closeContainer();
+            return texResult("main pipe ON again", true);
+        }));
+        steps.add(new Step("marker: wrench", () -> {
+            before = behaviour().getCurrentDir();
+            lastBefore = false;
+            System.out.println("CHONKTEST ENGPIPEMP CLIENT INFO marker wrench -> " + rightClick(0));
+        }, 40, "engpipemp_3_marker_after_wrench.png", () -> {
+            Direction after = behaviour().getCurrentDir();
+            if (mc().gui.screen() instanceof EngineeredPipeScreen) {
+                mc().player.closeContainer();
+            }
+            String t = texResult("after wrench " + before + " -> " + after, true);
+            return (after != before && t.startsWith("PASS") ? "PASS" : "FAIL") + " marker follows wrench rotation: " + before + " -> " + after + " / " + t;
+        }));
+    }
+
+    private static String texResult(String what, boolean expectOn) {
+        PipeBehaviourEngineeredWood b = behaviour();
+        if (b == null) {
+            return "FAIL " + what + ": no client behaviour";
+        }
+        String bad = EngineeredPipeTexCheck.verify(b, expectOn);
+        return (bad == null && b.isEnabled() == expectOn ? "PASS" : "FAIL") + " client extraction-side ring, " + what + ": "
+            + (bad == null ? "" : bad + " ") + EngineeredPipeTexCheck.describe(b);
     }
 }

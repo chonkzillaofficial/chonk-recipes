@@ -10,6 +10,7 @@ import com.google.common.collect.ImmutableList;
 import buildcraft.lib.client.model.ModelUtil;
 import buildcraft.lib.client.model.ModelUtil.UvFaceData;
 import buildcraft.lib.client.model.MutableQuad;
+import buildcraft.lib.client.model.MutableVertex;
 import buildcraft.lib.compat.RenderCompat;
 import buildcraft.lib.compat.mc2612.client.renderer.block.model.BakedQuad;
 import buildcraft.lib.misc.ColourUtil;
@@ -18,6 +19,7 @@ import buildcraft.transport.client.model.PipeModelCacheBase.PipeBaseCutoutKey;
 import buildcraft.transport.client.model.PipeModelCacheBase.PipeBaseTranslucentKey;
 import buildcraft.transport.internal.pipe.EnumPipeColourType;
 import buildcraft.transport.internal.pipe.PipeDefinition;
+import buildcraft.transport.internal.pipe.PipeFaceTex;
 import buildcraft.transport.pipe.Pipe;
 
 import com.chonkzilla.chonkrecipes.ChonkRecipes;
@@ -53,6 +55,8 @@ public final class EngineeredPipeGeometry {
         ChonkRecipes.MODID, "block/pipe/engineered_wood_fluid_housing_on");
     /** PipeFaceTex index used in the BC model key when Extraction is on. */
     public static final int TEX_INDEX_ON = 2;
+    /** PipeFaceTex index BuildCraft's wooden pipe uses for the side it extracts from (the "_filled" side). */
+    public static final int TEX_INDEX_FILLED = 1;
 
     /** Half-width of the housing (10/16 diameter). */
     public static final double CORE_RADIUS = 5.0 / 16.0;
@@ -157,7 +161,15 @@ public final class EngineeredPipeGeometry {
 
         for (Direction face : Direction.values()) {
             float size = key.connections[face.ordinal()];
-            List<MutableQuad> templates = size > 0.0F ? connectedTemplates(face, size) : coreFaceTemplates(face);
+            List<MutableQuad> templates;
+            if (size <= 0.0F) {
+                templates = coreFaceTemplates(face);
+            } else {
+                // The gray metal band at the end of the connection stub stays only on the extraction side.
+                templates = new ArrayList<>(ringTemplates(face));
+                List<MutableQuad> arms = armTemplates(face, size);
+                templates.addAll(isExtractSide(key, face) ? arms : withoutGrayBand(arms, face));
+            }
             int startIndex = quads.size();
             addQuads(templates, quads, housing);
             if (borderSprite != null) {
@@ -376,10 +388,69 @@ public final class EngineeredPipeGeometry {
         }
     }
 
+    /**
+     * Copies of the arm quads whose outer third (the 1px gray metal band at the end of the nipple strip)
+     * is textured with the neighbouring wood pixel instead, so the stub is plain wood.
+     */
+    private static List<MutableQuad> withoutGrayBand(List<MutableQuad> arms, Direction side) {
+        List<MutableQuad> out = new ArrayList<>(arms.size());
+        for (MutableQuad q : arms) {
+            MutableQuad c = new MutableQuad(q);
+            MutableVertex[] v = {c.vertex_0, c.vertex_1, c.vertex_2, c.vertex_3};
+            float[] along = new float[4];
+            float outer = Float.NEGATIVE_INFINITY, inner = Float.POSITIVE_INFINITY;
+            for (int i = 0; i < 4; i++) {
+                along[i] = axis(v[i], side) * axisStep(side);
+                outer = Math.max(outer, along[i]);
+                inner = Math.min(inner, along[i]);
+            }
+            for (int i = 0; i < 4; i++) {
+                if (Math.abs(along[i] - outer) > 1.0E-5F) {
+                    continue;
+                }
+                for (int j = 0; j < 4; j++) {
+                    // The inner vertex on the same edge of the quad.
+                    if (Math.abs(along[j] - inner) < 1.0E-5F && sameCross(v[i], v[j], side)) {
+                        v[i].tex_u += (v[j].tex_u - v[i].tex_u) / 3.0F;
+                        v[i].tex_v += (v[j].tex_v - v[i].tex_v) / 3.0F;
+                        break;
+                    }
+                }
+            }
+            out.add(c);
+        }
+        return out;
+    }
+
+    private static float axis(MutableVertex v, Direction side) {
+        return switch (side.getAxis()) {
+            case X -> v.position_x;
+            case Y -> v.position_y;
+            case Z -> v.position_z;
+        };
+    }
+
+    private static boolean sameCross(MutableVertex a, MutableVertex b, Direction side) {
+        return switch (side.getAxis()) {
+            case X -> a.position_y == b.position_y && a.position_z == b.position_z;
+            case Y -> a.position_x == b.position_x && a.position_z == b.position_z;
+            case Z -> a.position_x == b.position_x && a.position_y == b.position_y;
+        };
+    }
+
     public static boolean isOn(PipeBaseCutoutKey key) {
         return key != null && key.centerSprite != null
             && key.centerSprite.getCount() > 0
             && key.centerSprite.getTexture(0) == TEX_INDEX_ON;
+    }
+
+    /** True when the model key marks this side as the side the pipe extracts from (ON or OFF). */
+    public static boolean isExtractSide(PipeBaseCutoutKey key, Direction face) {
+        if (key == null || key.sideSprites == null) {
+            return false;
+        }
+        PipeFaceTex tex = key.sideSprites[face.ordinal()];
+        return tex != null && tex.getCount() > 0 && tex.getTexture(0) == TEX_INDEX_FILLED;
     }
 
     public static Identifier housingId(PipeDefinition def) {
