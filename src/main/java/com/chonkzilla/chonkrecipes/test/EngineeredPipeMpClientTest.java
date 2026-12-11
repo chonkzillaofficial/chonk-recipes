@@ -43,6 +43,7 @@ public final class EngineeredPipeMpClientTest {
     private static File dir;
     private static Direction before;
     private static boolean lastBefore;
+    private static double pressX, pressY;
     private static BlockPos target = PIPE;
 
     private static boolean enabled() {
@@ -266,6 +267,31 @@ public final class EngineeredPipeMpClientTest {
                 boolean on = guiOn();
                 return (on == expectOn ? "PASS" : "FAIL") + " human-style click (180 ms hold) -> expect " + (expectOn ? "ON" : "OFF") + ", gui_on=" + on;
             }));
+        }
+        // Click as a real client at normal frame rates sees it: press, at least one client tick, then release.
+        for (int k = 0; k < 2; k++) {
+            final boolean wantOn = k == 0;
+            steps.add(new Step("tick-separated press " + k, () -> {
+                if (!(mc().gui.screen() instanceof EngineeredPipeScreen)) {
+                    System.out.println("CHONKTEST ENGPIPEMP CLIENT INFO reopen: " + rightClick(8));
+                }
+            }, 25, null, null));
+            steps.add(new Step("tick-separated press do " + k, () -> {
+                if (mc().gui.screen() instanceof EngineeredPipeScreen s) {
+                    lastBefore = guiOn();
+                    double x = s.mainGui.rootElement.getX() + 110;
+                    double y = s.mainGui.rootElement.getY() + 29;
+                    s.mouseClicked(x, y, 0);
+                    pressX = x;
+                    pressY = y;
+                }
+            }, 4, null, null));
+            steps.add(new Step("tick-separated release " + k, () -> {
+                if (mc().gui.screen() instanceof EngineeredPipeScreen s) {
+                    s.mouseReleased(pressX, pressY, 0);
+                }
+            }, 40, null, () -> (guiOn() == wantOn ? "PASS" : "FAIL") + " tick-separated press/release (>=4 ticks) toggles " + (wantOn ? "ON" : "OFF")
+                + ", before=" + lastBefore + " after=" + guiOn()));
         }
         steps.add(new Step("close", () -> mc().player.closeContainer(), 10, null, null));
         BlockPos[] extra = {EngineeredPipeMpServerTest.LONE_ITEM, EngineeredPipeMpServerTest.FLUID_TANK};

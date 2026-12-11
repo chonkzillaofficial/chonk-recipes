@@ -112,6 +112,11 @@ Only versions published on CurseForge are tagged releases. Everything under
   `roundRobinSkipMissing` synced config. Minimum BuildCraft version is 8.0.33.
   The quarry XP hook and engineered-pipe mixins are unchanged.
 
+### Engineered pipe button fix (1.1.23-dev)
+
+- The Engineered Wooden Extraction Pipe's on/off button now fires on press. It used to fire
+  on release, and the GUI reset the button between press and release, so a normal click did nothing.
+
 ### Advanced solar panels (1.1.22-dev)
 
 - Four new IC2R generators: Advanced (8 EU/t day, 1 night, LV), Hybrid (64 / 8,

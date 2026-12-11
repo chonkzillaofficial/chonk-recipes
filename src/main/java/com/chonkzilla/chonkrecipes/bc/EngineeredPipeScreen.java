@@ -5,6 +5,7 @@ import com.chonkzilla.chonkrecipes.ChonkRecipes;
 import buildcraft.lib.gui.GuiBC8;
 import buildcraft.lib.gui.GuiIcon;
 import buildcraft.lib.gui.button.GuiButtonDrawable;
+import buildcraft.lib.gui.button.IButtonBehaviour;
 import buildcraft.lib.gui.button.IButtonClickEventListener;
 import buildcraft.lib.gui.button.IButtonClickEventTrigger;
 import buildcraft.lib.gui.button.StandardSpriteButtons;
@@ -49,6 +50,8 @@ public class EngineeredPipeScreen extends GuiBC8<EngineeredPipeMenu> implements 
             StandardSpriteButtons.HALF_BUTTON_DRAWABLE
         );
         this.toggleButton.setToolTip(ToolTip.createLocalized(new String[] {"gui.chonk_recipes.engineered_wood_pipe.toggle.tip"}));
+        // Fire on press: the default fires on release, but containerTick resets the lit state between press and release.
+        this.toggleButton.setBehaviour(IButtonBehaviour.TOGGLE);
         this.toggleButton.registerListener(this);
         this.mainGui.shownElements.add(this.toggleButton);
         this.mainGui.shownElements.add(this.toggleButton.createTextElement(() -> Component.translatable(
