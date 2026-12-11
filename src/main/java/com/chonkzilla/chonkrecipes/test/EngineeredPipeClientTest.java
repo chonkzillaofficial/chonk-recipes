@@ -26,6 +26,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -340,5 +343,141 @@ public final class EngineeredPipeClientTest {
             mc().player.closeContainer();
             server(() -> sp().teleportTo(level(), pipePos.getX() + 0.2, pipePos.getY() + 2.15, pipePos.getZ() + 3.35, Set.of(), 195f, 32f, false));
         }, 40, "engpipe_6_bulk_compare.png", () -> "PASS bulky pipe photographed next to a regular wooden pipe"));
+        buildRealUseSteps();
+    }
+
+    // ---- Real-use path: survival player, real right-click packet, real OS mouse click, wrenches ----
+
+    private static BlockHitResult hitOn(BlockPos pos, Direction face) {
+        net.minecraft.world.phys.Vec3 c = new net.minecraft.world.phys.Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+        return new BlockHitResult(c.relative(face, 0.3), face, pos, false);
+    }
+
+    private static InteractionResult rightClick(BlockPos pos, Direction face, int hotbar) {
+        mc().player.getInventory().setSelectedSlot(hotbar);
+        return mc().gameMode.useItemOn(mc().player, InteractionHand.MAIN_HAND, hitOn(pos, face));
+    }
+
+    private static String osClick(double guiX, double guiY) {
+        try {
+            double scale = mc().getWindow().getGuiScale();
+            int px = (int) Math.round(guiX * scale);
+            int py = (int) Math.round(guiY * scale);
+            String display = System.getenv("DISPLAY");
+            ProcessBuilder find = new ProcessBuilder("xdotool", "search", "--onlyvisible", "--pid", String.valueOf(ProcessHandle.current().pid()));
+            find.environment().put("DISPLAY", display);
+            Process fp = find.start();
+            String out = new String(fp.getInputStream().readAllBytes()).trim();
+            fp.waitFor();
+            String win = out.isEmpty() ? null : out.split("\\s+")[out.split("\\s+").length - 1];
+            if (win == null) {
+                return "no X window found";
+            }
+            ProcessBuilder click = new ProcessBuilder("xdotool", "mousemove", "--window", win, String.valueOf(px), String.valueOf(py),
+                "click", "1");
+            click.environment().put("DISPLAY", display);
+            Process cp = click.start();
+            int rc = cp.waitFor();
+            return "xdotool win=" + win + " px=" + px + "," + py + " scale=" + scale + " rc=" + rc;
+        } catch (Exception e) {
+            return "xdotool failed " + e;
+        }
+    }
+
+    private static Direction wrenchDirBefore;
+
+    private static void buildRealUseSteps() {
+        BlockPos[] chest2 = new BlockPos[1];
+        steps.add(new Step("survival setup", () -> server(() -> {
+            sp().setGameMode(GameType.SURVIVAL);
+            sp().getAbilities().flying = false;
+            sp().onUpdateAbilities();
+            for (int i = 0; i < 9; i++) {
+                sp().getInventory().setItem(i, ItemStack.EMPTY);
+            }
+            String[] ids = {"chonk_recipes:chonk_wrench", "ic2r:wrench", "buildcraftcore:wrench", "chonk_recipes:electric_chonk_wrench"};
+            for (int i = 0; i < ids.length; i++) {
+                var it = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.parse(ids[i]));
+                sp().getInventory().setItem(i, it.isPresent() ? new ItemStack(it.get().value()) : ItemStack.EMPTY);
+                System.out.println("CHONKTEST ENGPIPECLIENT INFO hotbar " + i + " = " + ids[i] + " present=" + it.isPresent());
+            }
+            // Second inventory (north of the pipe) so wrench rotation has somewhere to go.
+            chest2[0] = pipePos.north();
+            level().setBlock(chest2[0], Blocks.CHEST.defaultBlockState(), 3);
+            if (level().getBlockEntity(pipePos) instanceof TilePipeHolder t) {
+                t.neighbourBlockChanged(level().getBlockState(pipePos), pipePos, false);
+            }
+            sp().teleportTo(level(), pipePos.getX() + 0.5, pipePos.getY(), pipePos.getZ() + 3.5, Set.of(), 180f, 10f, false);
+        }), 30, null, () -> "PASS survival setup, mode=" + server(() -> sp().gameMode.getGameModeForPlayer())));
+        steps.add(new Step("real right-click, empty hand", () -> {
+            InteractionResult r = rightClick(pipePos, Direction.SOUTH, 8);
+            System.out.println("CHONKTEST ENGPIPECLIENT INFO useItemOn(empty hand) -> " + r);
+        }, 30, "engpipe_7_survival_gui.png", () -> {
+            boolean ok = mc().gui.screen() instanceof EngineeredPipeScreen;
+            return (ok ? "PASS" : "FAIL") + " survival right-click opens the engineered gui, screen=" + mc().gui.screen();
+        }));
+        steps.add(new Step("OS click on toggle", () -> {
+            if (mc().gui.screen() instanceof EngineeredPipeScreen s) {
+                double x = s.mainGui.rootElement.getX() + 60 + 50;
+                double y = s.mainGui.rootElement.getY() + 22 + 7;
+                System.out.println("CHONKTEST ENGPIPECLIENT INFO " + osClick(x, y));
+            }
+        }, 40, "engpipe_8_after_os_click.png", () -> {
+            boolean serverOn = server(() -> serverBehaviour(pipePos).isEnabled());
+            boolean guiOn = mc().gui.screen() instanceof EngineeredPipeScreen s && s.getMenu().isOn();
+            return (serverOn && guiOn ? "PASS" : "FAIL") + " real OS mouse click toggles ON: server=" + serverOn + " gui=" + guiOn;
+        }));
+        steps.add(new Step("OS click again", () -> {
+            if (mc().gui.screen() instanceof EngineeredPipeScreen s) {
+                System.out.println("CHONKTEST ENGPIPECLIENT INFO " + osClick(s.mainGui.rootElement.getX() + 110, s.mainGui.rootElement.getY() + 29));
+            }
+        }, 40, null, () -> {
+            boolean serverOn = server(() -> serverBehaviour(pipePos).isEnabled());
+            mc().player.closeContainer();
+            return (!serverOn ? "PASS" : "FAIL") + " real OS mouse click toggles OFF again: server=" + serverOn;
+        }));
+        String[] names = {"chonk_wrench", "ic2r_wrench", "bc_wrench", "electric_chonk_wrench"};
+        for (int w = 0; w < names.length; w++) {
+            final int slot = w;
+            final String name = names[w];
+            for (Direction face : new Direction[] {Direction.SOUTH, Direction.UP}) {
+                steps.add(new Step("wrench " + name + " " + face, () -> {
+                    wrenchDirBefore = server(() -> serverBehaviour(pipePos).getCurrentDir());
+                    InteractionResult r = rightClick(pipePos, face, slot);
+                    System.out.println("CHONKTEST ENGPIPECLIENT INFO wrench " + name + " on " + face + " -> " + r + " screen=" + mc().gui.screen());
+                }, 20, null, () -> {
+                    Direction after = server(() -> serverBehaviour(pipePos).getCurrentDir());
+                    boolean opened = mc().gui.screen() instanceof EngineeredPipeScreen;
+                    if (opened) {
+                        mc().player.closeContainer();
+                    }
+                    return (after != wrenchDirBefore ? "PASS" : "FAIL") + " wrench " + name + " on " + face
+                        + " rotates extraction facing: " + wrenchDirBefore + " -> " + after + (opened ? " (gui opened instead)" : "");
+                }));
+            }
+        }
+        // Control: the same wrenches on a plain BuildCraft wooden pipe (no Chonk code involved).
+        for (int w = 0; w < names.length; w++) {
+            final int slot = w;
+            final String name = names[w];
+            steps.add(new Step("control wrench " + name + " on plain wooden pipe", () -> {
+                BlockPos plain = pipePos.east();
+                wrenchDirBefore = server(() -> level().getBlockEntity(plain) instanceof TilePipeHolder t
+                    && t.getPipe().getBehaviour() instanceof buildcraft.transport.pipe.behaviour.PipeBehaviourWood b ? b.getCurrentDir() : null);
+                server(() -> level().setBlock(plain.north(), Blocks.CHEST.defaultBlockState(), 3));
+                server(() -> {
+                    if (level().getBlockEntity(plain) instanceof TilePipeHolder t) {
+                        t.neighbourBlockChanged(level().getBlockState(plain), plain, false);
+                    }
+                });
+                InteractionResult r = rightClick(plain, Direction.SOUTH, slot);
+                System.out.println("CHONKTEST ENGPIPECLIENT INFO control " + name + " on plain wood pipe -> " + r);
+            }, 20, null, () -> {
+                BlockPos plain = pipePos.east();
+                Direction after = server(() -> level().getBlockEntity(plain) instanceof TilePipeHolder t
+                    && t.getPipe().getBehaviour() instanceof buildcraft.transport.pipe.behaviour.PipeBehaviourWood b ? b.getCurrentDir() : null);
+                return "INFO control " + name + " on plain wooden pipe: " + wrenchDirBefore + " -> " + after;
+            }));
+        }
     }
 }

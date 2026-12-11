@@ -134,6 +134,23 @@ neoForge {
             jvmArguments.add('-Xmx2G')
         }
 
+        // Multiplayer harness: dedicated server + real client over localhost. Invoke: ./gradlew runEngpipeMpServer, then runEngpipeMpClient
+        engpipeMpServer {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-engpipe-mp-server')
+            systemProperty 'chonk.test', 'engpipemp'
+            if (System.getenv('ENGPIPE_REUSE')) { systemProperty 'chonk.engpipemp.reuse', 'true' }
+            jvmArguments.add('-Xmx2G')
+        }
+        engpipeMpClient {
+            client()
+            programArguments.addAll('--quickPlayMultiplayer', 'localhost:25591', '--width', '1280', '--height', '720')
+            gameDirectory = project.file('run-engpipe-mp-client')
+            systemProperty 'chonk.test', 'engpipemp'
+            jvmArguments.add('-Xmx3G')
+        }
+
         // Client harness (xvfb): Engineered pipe GUI open/click + screenshots. Invoke: ./gradlew runEngpipeClient
         engpipeClient {
             client()
