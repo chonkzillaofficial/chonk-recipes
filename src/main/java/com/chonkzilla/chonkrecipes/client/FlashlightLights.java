@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
@@ -121,15 +122,19 @@ public final class FlashlightLights {
             if (!sources.isEmpty() || !holderIds.isEmpty()) {
                 sources = List.of();
                 holderIds = List.of();
-                if (!lastRemeshPositions.isEmpty() && minecraft.levelExtractor != null) {
-                    dirtyAround(minecraft, lastRemeshPositions);
-                }
                 lastRemeshPositions = List.of();
             }
             return;
         }
         rescanHolders(level);
         remeshIfNeeded(minecraft);
+    }
+
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        sources = List.of();
+        holderIds = List.of();
+        lastRemeshPositions = List.of();
     }
 
     @SubscribeEvent

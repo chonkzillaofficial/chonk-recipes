@@ -112,6 +112,13 @@ Only versions published on CurseForge are tagged releases. Everything under
   `roundRobinSkipMissing` synced config. Minimum BuildCraft version is 8.0.33.
   The quarry XP hook and engineered-pipe mixins are unchanged.
 
+### Flashlight crash on leaving a world (1.1.24-dev)
+
+- Fixed a client crash that could happen about a second after disconnecting from a server or leaving a
+  world while a flashlight light was active. The flashlight kept a list of lit spots from the old world
+  and tried to refresh their lighting after the world had already shut down. The flashlight now clears
+  its light state on logout, and it no longer refreshes lighting when no world is loaded.
+
 ### Engineered pipe extraction-side ring (1.1.24-dev)
 
 - The Engineered Wooden Extraction Pipe (item and fluid) now shows the gray metal band at the end of
