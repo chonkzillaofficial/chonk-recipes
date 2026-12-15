@@ -152,6 +152,19 @@ neoForge {
         }
 
         // Client harness (xvfb): Engineered pipe GUI open/click + screenshots. Invoke: ./gradlew runEngpipeClient
+        engdiamondTest {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-engdiamond-test')
+            systemProperty 'chonk.test', 'engdiamond'
+            jvmArguments.add('-Xmx2G')
+        }
+        engdiamondClient {
+            client()
+            gameDirectory = project.file('run-engdiamond-client')
+            systemProperty 'chonk.test', 'engdiamondclient'
+            jvmArguments.add('-Xmx3G')
+        }
         engpipeClient {
             client()
             gameDirectory = project.file('run-engpipe-client')

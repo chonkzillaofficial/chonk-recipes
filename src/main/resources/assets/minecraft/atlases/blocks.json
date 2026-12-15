@@ -35,6 +35,38 @@
     {
       "type": "minecraft:single",
       "resource": "chonk_recipes:block/pipe/engineered_wood_fluid_housing_on"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:pipes/engineered_diamond_wood_item_clear"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:pipes/engineered_diamond_wood_item_filled"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:pipes/engineered_diamond_wood_fluid_clear"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:pipes/engineered_diamond_wood_fluid_filled"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:block/pipe/engineered_diamond_wood_housing"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:block/pipe/engineered_diamond_wood_fluid_housing"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:block/pipe/engineered_diamond_wood_housing_on"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:block/pipe/engineered_diamond_wood_fluid_housing_on"
     }
   ]
 }

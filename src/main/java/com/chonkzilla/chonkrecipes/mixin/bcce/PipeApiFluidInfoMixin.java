@@ -21,7 +21,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class PipeApiFluidInfoMixin {
     @Inject(method = "getFluidTransferInfo", at = @At("HEAD"), cancellable = true)
     private static void chonkRecipes$engineeredWoodFluidRate(PipeDefinition def, CallbackInfoReturnable<PipeApi.FluidTransferInfo> cir) {
-        if (def != null && def == EngineeredPipes.DEFINITION_FLUID && BCTransportPipes.woodFluid != null) {
+        if (def != null && (def == EngineeredPipes.DEFINITION_FLUID || def == EngineeredPipes.DEFINITION_DIAMOND_FLUID)
+            && BCTransportPipes.woodFluid != null) {
             cir.setReturnValue(PipeApi.getFluidTransferInfo(BCTransportPipes.woodFluid));
         }
     }

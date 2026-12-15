@@ -5,6 +5,18 @@ Only versions published on CurseForge are tagged releases. Everything under
 
 ## Unreleased (dev branch)
 
+### Engineered Diamond Wooden Pipe (1.1.25-dev)
+
+- New Engineered Diamond Wooden Pipe, item and fluid versions: the Engineered
+  Wooden Extraction Pipe (built-in redstone engines, Extraction ON/OFF button,
+  10/16 housing, gray ring on the extraction-side stub) with BuildCraft's diamond
+  wooden pipe filter and twice the slots: 18 ghost filters in two rows of 9 and
+  the same four modes (whitelist, blacklist, round robin skipping, round robin
+  blocking). The fluid version filters fluids like the diamond wooden fluid pipe.
+- Recipe: Engineered Wooden Extraction Pipe + 1 diamond (shapeless), per version.
+- Art is a cyan diamond recolour of our own Engineered Wooden Extraction Pipe art.
+- Dev harnesses for the new pipe (server and GUI client).
+
 ### 1.1.14 (not yet published)
 
 - Macerator armor and tool recycling scales with remaining durability.

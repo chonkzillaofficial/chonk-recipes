@@ -32,30 +32,43 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class EngineeredPipes {
     public static final String ID_ITEM = "engineered_wood_item";
     public static final String ID_FLUID = "engineered_wood_fluid";
+    public static final String ID_DIAMOND_ITEM = "engineered_diamond_wood_item";
+    public static final String ID_DIAMOND_FLUID = "engineered_diamond_wood_fluid";
 
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ChonkRecipes.MODID);
     public static final DeferredHolder<MenuType<?>, MenuType<EngineeredPipeMenu>> MENU =
         MENUS.register("engineered_wood_pipe", () -> BCContainerFactory.create(EngineeredPipeMenu::create));
+    public static final DeferredHolder<MenuType<?>, MenuType<EngineeredDiamondPipeMenu>> MENU_DIAMOND =
+        MENUS.register("engineered_diamond_wood_pipe", () -> BCContainerFactory.create(EngineeredDiamondPipeMenu::create));
 
     public static PipeDefinition DEFINITION_ITEM;
     public static PipeDefinition DEFINITION_FLUID;
     public static BCRegistryEntry<ItemPipeHolder> ITEM;
     public static BCRegistryEntry<ItemPipeHolder> FLUID;
+    public static PipeDefinition DEFINITION_DIAMOND_ITEM;
+    public static PipeDefinition DEFINITION_DIAMOND_FLUID;
+    public static BCRegistryEntry<ItemPipeHolder> DIAMOND_ITEM;
+    public static BCRegistryEntry<ItemPipeHolder> DIAMOND_FLUID;
 
     private EngineeredPipes() {}
 
     public static void init(IEventBus modEventBus) {
         DEFINITION_ITEM = define(ID_ITEM, true);
         DEFINITION_FLUID = define(ID_FLUID, false);
+        DEFINITION_DIAMOND_ITEM = define(ID_DIAMOND_ITEM, true);
+        DEFINITION_DIAMOND_FLUID = define(ID_DIAMOND_FLUID, false);
 
         BCDeferredRegister<Item> items = BCDeferredRegister.create("minecraft:item", ChonkRecipes.MODID);
         ITEM = RegistryCompat.registerItem(items, ID_ITEM, () -> PipeRegistry.INSTANCE.createItemForPipe(DEFINITION_ITEM));
         FLUID = RegistryCompat.registerItem(items, ID_FLUID, () -> PipeRegistry.INSTANCE.createItemForPipe(DEFINITION_FLUID));
+        DIAMOND_ITEM = RegistryCompat.registerItem(items, ID_DIAMOND_ITEM, () -> PipeRegistry.INSTANCE.createItemForPipe(DEFINITION_DIAMOND_ITEM));
+        DIAMOND_FLUID = RegistryCompat.registerItem(items, ID_DIAMOND_FLUID, () -> PipeRegistry.INSTANCE.createItemForPipe(DEFINITION_DIAMOND_FLUID));
         items.register(RegistryBinding.on(modEventBus));
 
         MENUS.register(modEventBus);
 
-        BCTransport.tabPipes.addItemProvider(() -> List.of(new ItemStack(ITEM.get()), new ItemStack(FLUID.get())));
+        BCTransport.tabPipes.addItemProvider(() -> List.of(new ItemStack(ITEM.get()), new ItemStack(FLUID.get()),
+            new ItemStack(DIAMOND_ITEM.get()), new ItemStack(DIAMOND_FLUID.get())));
     }
 
     private static PipeDefinition define(String id, boolean items) {
@@ -64,7 +77,11 @@ public final class EngineeredPipes {
         builder.texPrefixDirect(ChonkRecipes.MODID + ":pipes/" + id);
         // Same face textures as BuildCraft's wooden pipes: index 0 = clear, 1 = filled (extracting face).
         builder.texSuffixes("_clear", "_filled");
-        builder.logic(PipeBehaviourEngineeredWood::new, PipeBehaviourEngineeredWood::new);
+        if (id.startsWith("engineered_diamond_")) {
+            builder.logic(PipeBehaviourEngineeredDiamondWood::new, PipeBehaviourEngineeredDiamondWood::new);
+        } else {
+            builder.logic(PipeBehaviourEngineeredWood::new, PipeBehaviourEngineeredWood::new);
+        }
         if (items) {
             builder.flowItem();
         } else {
@@ -73,8 +90,9 @@ public final class EngineeredPipes {
         return builder.define();
     }
 
-    /** True for the item or fluid Engineered Wooden Extraction Pipe. */
+    /** True for the item or fluid Engineered Wooden Extraction Pipe or Engineered Diamond Wooden Pipe. */
     public static boolean isEngineered(PipeDefinition def) {
-        return def != null && (def == DEFINITION_ITEM || def == DEFINITION_FLUID);
+        return def != null && (def == DEFINITION_ITEM || def == DEFINITION_FLUID
+            || def == DEFINITION_DIAMOND_ITEM || def == DEFINITION_DIAMOND_FLUID);
     }
 }

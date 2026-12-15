@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "buildcraftcore"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "buildcrafttransport"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "chonk_recipes:engineered_pipes",
+  "ingredients": [
+    "chonk_recipes:engineered_wood_fluid",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chonk_recipes:engineered_diamond_wood_fluid"
+  }
+}

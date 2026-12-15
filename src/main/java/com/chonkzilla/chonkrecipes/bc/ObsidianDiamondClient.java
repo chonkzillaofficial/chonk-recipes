@@ -11,5 +11,6 @@ public final class ObsidianDiamondClient {
     public static void registerScreens(RegisterMenuScreensEvent event) {
         PlatformClientRegistration.screens(event).register(ObsidianDiamondPipes.MENU.get(), ObsidianDiamondScreen::new);
         PlatformClientRegistration.screens(event).register(EngineeredPipes.MENU.get(), EngineeredPipeScreen::new);
+        PlatformClientRegistration.screens(event).register(EngineeredPipes.MENU_DIAMOND.get(), EngineeredDiamondPipeScreen::new);
     }
 }

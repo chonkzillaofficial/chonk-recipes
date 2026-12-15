@@ -53,6 +53,14 @@ public final class EngineeredPipeGeometry {
         ChonkRecipes.MODID, "block/pipe/engineered_wood_housing_on");
     public static final Identifier HOUSING_FLUID_ON = Identifier.fromNamespaceAndPath(
         ChonkRecipes.MODID, "block/pipe/engineered_wood_fluid_housing_on");
+    public static final Identifier HOUSING_DIAMOND_ITEM = Identifier.fromNamespaceAndPath(
+        ChonkRecipes.MODID, "block/pipe/engineered_diamond_wood_housing");
+    public static final Identifier HOUSING_DIAMOND_FLUID = Identifier.fromNamespaceAndPath(
+        ChonkRecipes.MODID, "block/pipe/engineered_diamond_wood_fluid_housing");
+    public static final Identifier HOUSING_DIAMOND_ITEM_ON = Identifier.fromNamespaceAndPath(
+        ChonkRecipes.MODID, "block/pipe/engineered_diamond_wood_housing_on");
+    public static final Identifier HOUSING_DIAMOND_FLUID_ON = Identifier.fromNamespaceAndPath(
+        ChonkRecipes.MODID, "block/pipe/engineered_diamond_wood_fluid_housing_on");
     /** PipeFaceTex index used in the BC model key when Extraction is on. */
     public static final int TEX_INDEX_ON = 2;
     /** PipeFaceTex index BuildCraft's wooden pipe uses for the side it extracts from (the "_filled" side). */
@@ -460,6 +468,12 @@ public final class EngineeredPipeGeometry {
     public static Identifier housingId(PipeDefinition def, boolean on) {
         if (def == EngineeredPipes.DEFINITION_FLUID) {
             return on ? HOUSING_FLUID_ON : HOUSING_FLUID;
+        }
+        if (def == EngineeredPipes.DEFINITION_DIAMOND_ITEM) {
+            return on ? HOUSING_DIAMOND_ITEM_ON : HOUSING_DIAMOND_ITEM;
+        }
+        if (def == EngineeredPipes.DEFINITION_DIAMOND_FLUID) {
+            return on ? HOUSING_DIAMOND_FLUID_ON : HOUSING_DIAMOND_FLUID;
         }
         return on ? HOUSING_ITEM_ON : HOUSING_ITEM;
     }
