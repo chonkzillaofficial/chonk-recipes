@@ -42,6 +42,10 @@ Vanilla iron, gold, copper, and diamond armor and tools, IC2 bronze armor and to
 
 IC2 nano and quantum armor can be decorated with vanilla smithing templates at a smithing table, the same way diamond or netherite armor can. EU charge and other IC2 data (night vision, HUD mode, and so on) are kept. No new trim pattern textures are added; the worn look uses IC2R's existing equipment assets with the vanilla trim renderer.
 
+### Quantum Carved Pumpkin
+
+A Quantum Helmet with a carved pumpkin shell (Stealth Carbon & Cyan). Craft it shapelessly from a Quantum Helmet, a Carved Pumpkin, two IC2R Carbon Plates and an IC2R Advanced Circuit. The helmet's EU charge, enchantments, custom name and trim carry over to the pumpkin. It keeps every Quantum Helmet ability and shows on the IC2R armor HUD. Worn on the head it looks like a 3D pumpkin cube, hides you from other players' locator bars and keeps Endermen from getting angry when you look at them, with no blurry pumpkin overlay.
+
 ### Chonk Wrench
 
 One mid-game wrench that works on both IndustrialCraft 2: Refactored machines and BuildCraft Community Edition machines. The original IC2 bronze wrench and BuildCraft wrench are unchanged.

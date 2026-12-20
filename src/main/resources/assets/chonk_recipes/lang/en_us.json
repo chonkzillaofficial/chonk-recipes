@@ -139,5 +139,6 @@
   "filter_copier.chonk_recipes.mode.whitelist": "Whitelist",
   "filter_copier.chonk_recipes.mode.blacklist": "Blacklist",
   "filter_copier.chonk_recipes.mode.round_robin": "Round Robin",
-  "filter_copier.chonk_recipes.mode.round_robin_blocking": "Round Robin (Blocking)"
+  "filter_copier.chonk_recipes.mode.round_robin_blocking": "Round Robin (Blocking)",
+  "item.chonk_recipes.quantum_carved_pumpkin": "Quantum Carved Pumpkin"
 }
