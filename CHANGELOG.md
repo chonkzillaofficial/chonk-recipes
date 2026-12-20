@@ -5,6 +5,10 @@ Only versions published on CurseForge are tagged releases. Everything under
 
 ## Unreleased (dev branch)
 
+### Sophisticated Backpacks Advanced Flashlight Upgrade (unreleased)
+
+- **Advanced Flashlight Upgrade** (`chonk_recipes:advanced_flashlight_upgrade`): a stronger Flashlight Upgrade for Sophisticated Backpacks. It stays at full brightness (level 15) out to 9 blocks and fades smoothly to 0 at 23.25 blocks, 3x the radius (about 9x the area) of the Flashlight Upgrade, which fades from 15 to 0 over 7.75 blocks. Crafted from a Flashlight Upgrade in the centre with a diamond on top, glowstone in the top corners, gold ingots on the sides, and lanterns and an IC2R Advanced Circuit on the bottom. It uses the same upgrade slot, on/off switch and keybind, and a backpack can hold only one flashlight (base or advanced). If a player has both enabled in different worn or held backpacks, the advanced light is used. The relight area grows with the larger radius, the advanced light refreshes terrain after moves of 0.6 blocks instead of 0.28 to limit remeshing, and the logout crash fix is unchanged.
+
 ### BuildCraft Filter Expander and Filter Copier (unreleased)
 
 - **Filter Expander** (`chonk_recipes:filter_expander`): shaped recipe (`GDG / ICI / GRG` with glass blocks, diamond, iron ingots, `#chonk_recipes:engineered_pipe_circuits`, and redstone dust). Shift+Right-click onto an existing BuildCraft Diamond Sorting Pipe (item or fluid) to add 4 extra filter slots per side (9 -> 13 on all 6 sides, 78 total) without removing existing filters in slots 0..8. One expander per pipe; adds a 10/16 metallic-diamond collar wrap around the pipe center, widens the Diamond Pipe GUI to 13 columns with centered player inventory and JEI ghost-drop coverage on all 78 slots, persists across world save/reload and pipe rotation, and drops back when the pipe is broken.

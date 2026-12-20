@@ -23,7 +23,8 @@ import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeWrapperBase;
 public class FlashlightUpgradeItem extends UpgradeItemBase<FlashlightUpgradeItem.Wrapper> {
     public static final UpgradeType<Wrapper> TYPE = new UpgradeType<>(Wrapper::new);
 
-    private static final List<IUpgradeItem.UpgradeConflictDefinition> CONFLICTS = List.of(
+    /** Base and Advanced flashlight upgrades conflict with each other: one flashlight per backpack. */
+    static final List<IUpgradeItem.UpgradeConflictDefinition> CONFLICTS = List.of(
             new IUpgradeItem.UpgradeConflictDefinition(
                     item -> item instanceof FlashlightUpgradeItem,
                     0,
@@ -46,7 +47,12 @@ public class FlashlightUpgradeItem extends UpgradeItemBase<FlashlightUpgradeItem
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> consumer, TooltipFlag flag) {
         super.appendHoverText(stack, context, display, consumer, flag);
-        consumer.accept(Component.translatable("item.chonk_recipes.flashlight_upgrade.tooltip"));
+        consumer.accept(Component.translatable(tooltipKey()));
+    }
+
+    /** Lang key of the description line; the Advanced Flashlight Upgrade overrides it. */
+    protected String tooltipKey() {
+        return "item.chonk_recipes.flashlight_upgrade.tooltip";
     }
 
     public static class Wrapper extends UpgradeWrapperBase<Wrapper, FlashlightUpgradeItem> {

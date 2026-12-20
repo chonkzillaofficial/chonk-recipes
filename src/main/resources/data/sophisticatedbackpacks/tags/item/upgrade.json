@@ -4,6 +4,10 @@
     {
       "id": "chonk_recipes:flashlight_upgrade",
       "required": false
+    },
+    {
+      "id": "chonk_recipes:advanced_flashlight_upgrade",
+      "required": false
     }
   ]
 }

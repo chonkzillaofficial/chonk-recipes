@@ -175,6 +175,9 @@ public class ChonkRecipes {
             // is never class-loaded when that mod is absent.
             if (ModList.get().isLoaded("sophisticatedbackpacks") && FlashlightUpgrades.FLASHLIGHT_UPGRADE != null) {
                 event.accept(FlashlightUpgrades.FLASHLIGHT_UPGRADE);
+                if (FlashlightUpgrades.ADVANCED_FLASHLIGHT_UPGRADE != null) {
+                    event.accept(FlashlightUpgrades.ADVANCED_FLASHLIGHT_UPGRADE);
+                }
             }
         }
     }

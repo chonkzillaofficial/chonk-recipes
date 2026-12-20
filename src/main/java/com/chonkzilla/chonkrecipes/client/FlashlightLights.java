@@ -20,6 +20,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
 import com.chonkzilla.chonkrecipes.ChonkRecipes;
+import com.chonkzilla.chonkrecipes.flashlight.FlashlightCurve;
 
 /**
  * Client-only dynamic flashlight sources. Positions are interpolated each frame
@@ -33,27 +34,44 @@ import com.chonkzilla.chonkrecipes.ChonkRecipes;
 @EventBusSubscriber(modid = ChonkRecipes.MODID, value = Dist.CLIENT)
 public final class FlashlightLights {
     /** Same visual strength as a torch/glowstone, packed as 15 * 16 = 240. */
-    public static final double LUMINANCE = 15.0;
+    public static final double LUMINANCE = FlashlightCurve.LUMINANCE;
     /** Falloff radius in blocks. Keeps remesh work to nearby sections. */
-    public static final double RANGE = 7.75;
-    private static final double RANGE_SQ = RANGE * RANGE;
+    public static final double RANGE = FlashlightCurve.RANGE;
+    /** Advanced Flashlight Upgrade: full-bright core radius in blocks. */
+    public static final double ADVANCED_CORE = FlashlightCurve.ADVANCED_CORE;
+    /** Advanced Flashlight Upgrade: distance in blocks where the light reaches zero (3x the base radius). */
+    public static final double ADVANCED_RANGE = FlashlightCurve.ADVANCED_RANGE;
     private static final double REMESH_MOVE_THRESHOLD = 0.28;
+    /**
+     * The advanced light spans far more chunk sections, so it only remeshes after a larger move.
+     * Its flat full-bright core hides the small lag; over the falloff band 0.6 blocks is about
+     * 0.6 of a light level.
+     */
+    private static final double ADVANCED_REMESH_MOVE_THRESHOLD = 0.6;
     private static final double SOURCE_Y_OFFSET = 0.25;
 
     public interface SourceSink {
-        void accept(Player player);
+        /** @param advanced true when the player's strongest enabled flashlight is an Advanced Flashlight Upgrade */
+        void accept(Player player, boolean advanced);
     }
 
     public interface SourceFinder extends BiConsumer<Player, SourceSink> {
     }
 
-    public record Source(double x, double y, double z) {
+    public record Source(double x, double y, double z, boolean advanced) {
+        /** Distance from the source at which its light reaches zero. */
+        public double range() {
+            return advanced ? ADVANCED_RANGE : RANGE;
+        }
+    }
+
+    private record Holder(int id, boolean advanced) {
     }
 
     private static volatile List<Source> sources = List.of();
     private static SourceFinder sourceFinder = (player, sink) -> {
     };
-    private static List<Integer> holderIds = List.of();
+    private static List<Holder> holders = List.of();
     private static List<Source> lastRemeshPositions = List.of();
 
     private FlashlightLights() {
@@ -85,15 +103,25 @@ public final class FlashlightLights {
             double dy = y - source.y;
             double dz = z - source.z;
             double distSq = dx * dx + dy * dy + dz * dz;
-            if (distSq >= RANGE_SQ) {
+            double range = source.range();
+            if (distSq >= range * range) {
                 continue;
             }
-            double level = (1.0 - Math.sqrt(distSq) / RANGE) * LUMINANCE;
+            double level = levelAt(Math.sqrt(distSq), source.advanced);
             if (level > best) {
                 best = level;
             }
         }
         return best;
+    }
+
+    /**
+     * Light level (0..15) at a distance from one source. The base flashlight fades linearly from 15
+     * at the source to 0 at {@link #RANGE}. The advanced one stays at 15 out to {@link #ADVANCED_CORE}
+     * and then fades with a smoothstep curve to 0 at {@link #ADVANCED_RANGE}.
+     */
+    public static double levelAt(double dist, boolean advanced) {
+        return FlashlightCurve.levelAt(dist, advanced);
     }
 
     /** Raises the block component of a packed light value if the flashlight is brighter. */
@@ -119,9 +147,9 @@ public final class FlashlightLights {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         if (level == null) {
-            if (!sources.isEmpty() || !holderIds.isEmpty()) {
+            if (!sources.isEmpty() || !holders.isEmpty()) {
                 sources = List.of();
-                holderIds = List.of();
+                holders = List.of();
                 lastRemeshPositions = List.of();
             }
             return;
@@ -133,7 +161,7 @@ public final class FlashlightLights {
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         sources = List.of();
-        holderIds = List.of();
+        holders = List.of();
         lastRemeshPositions = List.of();
     }
 
@@ -141,40 +169,45 @@ public final class FlashlightLights {
     public static void onRenderFrame(RenderFrameEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
-        if (level == null || holderIds.isEmpty()) {
+        if (level == null || holders.isEmpty()) {
             if (!sources.isEmpty()) {
                 sources = List.of();
             }
             return;
         }
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        sources = List.copyOf(positionsOf(level, holderIds, partialTick));
+        sources = List.copyOf(positionsOf(level, holders, partialTick));
     }
 
     private static void rescanHolders(ClientLevel level) {
-        List<Integer> next = new ArrayList<>();
+        List<Holder> next = new ArrayList<>();
         for (Player player : level.players()) {
             boolean[] found = {false};
-            sourceFinder.accept(player, p -> found[0] = true);
+            boolean[] advanced = {false};
+            sourceFinder.accept(player, (p, adv) -> {
+                found[0] = true;
+                advanced[0] = adv;
+            });
             if (found[0]) {
-                next.add(player.getId());
+                next.add(new Holder(player.getId(), advanced[0]));
             }
         }
-        holderIds = List.copyOf(next);
+        holders = List.copyOf(next);
         // Keep a tick-accurate snapshot so remesh and mid-tick lookups have a position
         // even before the next render frame interpolates.
-        sources = List.copyOf(positionsOf(level, holderIds, 1.0f));
+        sources = List.copyOf(positionsOf(level, holders, 1.0f));
     }
 
-    private static List<Source> positionsOf(ClientLevel level, List<Integer> ids, float partialTick) {
-        List<Source> next = new ArrayList<>(ids.size());
-        for (int i = 0, n = ids.size(); i < n; i++) {
-            var entity = level.getEntity(ids.get(i));
+    private static List<Source> positionsOf(ClientLevel level, List<Holder> list, float partialTick) {
+        List<Source> next = new ArrayList<>(list.size());
+        for (int i = 0, n = list.size(); i < n; i++) {
+            Holder holder = list.get(i);
+            var entity = level.getEntity(holder.id);
             if (!(entity instanceof Player player)) {
                 continue;
             }
             Vec3 pos = player.getEyePosition(partialTick);
-            next.add(new Source(pos.x, pos.y - SOURCE_Y_OFFSET, pos.z));
+            next.add(new Source(pos.x, pos.y - SOURCE_Y_OFFSET, pos.z, holder.advanced));
         }
         return next;
     }
@@ -196,7 +229,9 @@ public final class FlashlightLights {
                 double dx = now.x - prev.x;
                 double dy = now.y - prev.y;
                 double dz = now.z - prev.z;
-                if (dx * dx + dy * dy + dz * dz >= REMESH_MOVE_THRESHOLD * REMESH_MOVE_THRESHOLD) {
+                double threshold = now.advanced ? ADVANCED_REMESH_MOVE_THRESHOLD : REMESH_MOVE_THRESHOLD;
+                if (now.advanced != prev.advanced
+                        || dx * dx + dy * dy + dz * dz >= threshold * threshold) {
                     moved = true;
                     break;
                 }
@@ -217,12 +252,13 @@ public final class FlashlightLights {
             return;
         }
         for (Source source : list) {
-            int minX = SectionPos.blockToSectionCoord(Mth.floor(source.x - RANGE));
-            int minY = SectionPos.blockToSectionCoord(Mth.floor(source.y - RANGE));
-            int minZ = SectionPos.blockToSectionCoord(Mth.floor(source.z - RANGE));
-            int maxX = SectionPos.blockToSectionCoord(Mth.floor(source.x + RANGE));
-            int maxY = SectionPos.blockToSectionCoord(Mth.floor(source.y + RANGE));
-            int maxZ = SectionPos.blockToSectionCoord(Mth.floor(source.z + RANGE));
+            double range = source.range();
+            int minX = SectionPos.blockToSectionCoord(Mth.floor(source.x - range));
+            int minY = SectionPos.blockToSectionCoord(Mth.floor(source.y - range));
+            int minZ = SectionPos.blockToSectionCoord(Mth.floor(source.z - range));
+            int maxX = SectionPos.blockToSectionCoord(Mth.floor(source.x + range));
+            int maxY = SectionPos.blockToSectionCoord(Mth.floor(source.y + range));
+            int maxZ = SectionPos.blockToSectionCoord(Mth.floor(source.z + range));
             minecraft.levelExtractor.setSectionRangeDirty(minX, minY, minZ, maxX, maxY, maxZ);
         }
     }

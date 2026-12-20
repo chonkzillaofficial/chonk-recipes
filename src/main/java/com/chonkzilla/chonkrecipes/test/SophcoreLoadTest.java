@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -55,6 +56,41 @@ public final class SophcoreLoadTest {
         srv.halt(false);
     }
 
+    /**
+     * The falloff math lives in FlashlightCurve (no client classes), so a dedicated server can check it.
+     * Base: 15 at the source, linear to 0 at 7.75. Advanced: 15 out to 9, smoothstep to 0 at 23.25.
+     */
+    static void checkFlashlightFalloff() {
+        double base0 = com.chonkzilla.chonkrecipes.flashlight.FlashlightCurve.levelAt(0.0, false);
+        double baseMid = com.chonkzilla.chonkrecipes.flashlight.FlashlightCurve.levelAt(3.875, false);
+        double baseEnd = com.chonkzilla.chonkrecipes.flashlight.FlashlightCurve.levelAt(7.75, false);
+        check(Math.abs(base0 - 15.0) < 1e-9 && Math.abs(baseMid - 7.5) < 1e-9 && baseEnd == 0.0,
+            "base_flashlight_falloff_unchanged", "d0=" + base0 + " d3.875=" + baseMid + " d7.75=" + baseEnd);
+        double adv0 = com.chonkzilla.chonkrecipes.flashlight.FlashlightCurve.levelAt(0.0, true);
+        double adv9 = com.chonkzilla.chonkrecipes.flashlight.FlashlightCurve.levelAt(9.0, true);
+        double advMid = com.chonkzilla.chonkrecipes.flashlight.FlashlightCurve.levelAt((9.0 + 23.25) / 2, true);
+        double adv20 = com.chonkzilla.chonkrecipes.flashlight.FlashlightCurve.levelAt(20.0, true);
+        double advEnd = com.chonkzilla.chonkrecipes.flashlight.FlashlightCurve.levelAt(23.25, true);
+        check(adv0 == 15.0 && adv9 == 15.0, "advanced_flashlight_full_bright_core_to_9",
+            "d0=" + adv0 + " d9=" + adv9);
+        check(Math.abs(advMid - 7.5) < 1e-9 && adv20 > 0.0 && adv20 < 7.5 && advEnd == 0.0,
+            "advanced_flashlight_smooth_falloff_to_23_25",
+            "d16.125=" + advMid + " d20=" + adv20 + " d23.25=" + advEnd);
+        boolean monotonic = true;
+        double prev = 15.0;
+        for (double d = 0.0; d <= 24.0; d += 0.25) {
+            double v = com.chonkzilla.chonkrecipes.flashlight.FlashlightCurve.levelAt(d, true);
+            if (v > prev + 1e-9) {
+                monotonic = false;
+            }
+            prev = v;
+        }
+        check(monotonic, "advanced_flashlight_falloff_monotonic", "");
+        check(com.chonkzilla.chonkrecipes.flashlight.FlashlightCurve.range(true) == 23.25
+                && com.chonkzilla.chonkrecipes.flashlight.FlashlightCurve.range(false) == 7.75,
+            "flashlight_ranges", "base=7.75 advanced=23.25");
+    }
+
     static void run(MinecraftServer srv) {
         boolean wantSoph = Boolean.parseBoolean(System.getProperty("chonk.test.sophcore", "true"));
         boolean sophLoaded = ModList.get().isLoaded("sophisticatedcore");
@@ -101,6 +137,40 @@ public final class SophcoreLoadTest {
         var flashlight = BuiltInRegistries.ITEM.get(Identifier.parse("chonk_recipes:flashlight_upgrade"));
         check(flashlight.isPresent() == backpacksLoaded, "flashlight_upgrade_follows_backpacks",
             "backpacks=" + backpacksLoaded + " present=" + flashlight.isPresent());
+
+        var advancedFlashlight = BuiltInRegistries.ITEM.get(Identifier.parse("chonk_recipes:advanced_flashlight_upgrade"));
+        check(advancedFlashlight.isPresent() == backpacksLoaded, "advanced_flashlight_upgrade_follows_backpacks",
+            "backpacks=" + backpacksLoaded + " present=" + advancedFlashlight.isPresent());
+
+        var advancedRecipe = srv.getRecipeManager().byKey(ResourceKey.<Recipe<?>>create(
+            Registries.RECIPE, Identifier.parse("chonk_recipes:advanced_flashlight_upgrade")));
+        boolean ic2Loaded = ModList.get().isLoaded("ic2r");
+        check(advancedRecipe.isPresent() == (backpacksLoaded && ic2Loaded), "advanced_flashlight_upgrade_recipe",
+            "backpacks=" + backpacksLoaded + " ic2r=" + ic2Loaded + " present=" + advancedRecipe.isPresent());
+        if (advancedRecipe.isPresent() && advancedFlashlight.isPresent()) {
+        }
+
+        if (backpacksLoaded) {
+            var upgradeTag = net.minecraft.tags.TagKey.create(Registries.ITEM,
+                Identifier.parse("sophisticatedbackpacks:upgrade"));
+            check(flashlight.isPresent() && new ItemStack(flashlight.get().value()).is(upgradeTag),
+                "flashlight_upgrade_in_sb_upgrade_tag", "");
+            check(advancedFlashlight.isPresent() && new ItemStack(advancedFlashlight.get().value()).is(upgradeTag),
+                "advanced_flashlight_upgrade_in_sb_upgrade_tag", "");
+            if (advancedFlashlight.isPresent() && flashlight.isPresent()) {
+                check(advancedFlashlight.get().value() instanceof com.chonkzilla.chonkrecipes.flashlight.FlashlightUpgradeItem
+                        && advancedFlashlight.get().value() instanceof com.chonkzilla.chonkrecipes.flashlight.AdvancedFlashlightUpgradeItem,
+                    "advanced_flashlight_upgrade_is_sb_flashlight_upgrade",
+                    "class=" + advancedFlashlight.get().value().getClass().getName());
+                var baseType = ((com.chonkzilla.chonkrecipes.flashlight.FlashlightUpgradeItem) flashlight.get().value()).getType();
+                var advType = ((com.chonkzilla.chonkrecipes.flashlight.FlashlightUpgradeItem) advancedFlashlight.get().value()).getType();
+                check(baseType == advType, "advanced_flashlight_upgrade_shares_upgrade_type", "");
+            }
+        } else {
+            check(advancedFlashlight.isEmpty(), "advanced_flashlight_upgrade_absent_without_backpacks", "");
+        }
+
+        checkFlashlightFalloff();
 
         check(BuiltInRegistries.ITEM.get(Identifier.parse("chonk_recipes:chonk_wrench")).isPresent(),
             "chonk_wrench_registered", "");

@@ -112,6 +112,8 @@ Recipes (shaped):
 
 A Sophisticated Backpacks upgrade (tagged so it fits upgrade slots) that shines a smooth dynamic light around you when it is installed in a worn or held backpack and toggled on. Strength is 15 at the source and falls off over about 7.75 blocks. Toggle it with the backpack's existing upgrade switch or upgrade keybinds. Only one flashlight can be installed in a given backpack. Other players see the light only if they also have this mod.
 
+The **Advanced Flashlight Upgrade** is crafted from a Flashlight Upgrade (diamond on top, glowstone in the top corners, gold ingots on the sides, lanterns and an IC2R Advanced Circuit on the bottom). It stays at full brightness out to 9 blocks and fades out at about 23 blocks, three times the Flashlight Upgrade's radius. It works the same way otherwise, and a backpack can hold only one flashlight upgrade of either kind.
+
 ### Extra processing recipes
 
 - Macerate a cinnabar block into Cinnabar Dust, then craft two Cinnabar Dust with two sulfur dust into gunpowder.

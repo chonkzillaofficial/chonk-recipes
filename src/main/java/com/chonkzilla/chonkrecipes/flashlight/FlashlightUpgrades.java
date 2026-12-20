@@ -20,12 +20,14 @@ import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeHandler;
  */
 public final class FlashlightUpgrades {
     public static DeferredItem<Item> FLASHLIGHT_UPGRADE;
+    public static DeferredItem<Item> ADVANCED_FLASHLIGHT_UPGRADE;
 
     private FlashlightUpgrades() {
     }
 
     public static void registerItems(DeferredRegister.Items items) {
         FLASHLIGHT_UPGRADE = items.registerItem("flashlight_upgrade", FlashlightUpgradeItem::new);
+        ADVANCED_FLASHLIGHT_UPGRADE = items.registerItem("advanced_flashlight_upgrade", AdvancedFlashlightUpgradeItem::new);
     }
 
     public static void registerClient() {
@@ -33,6 +35,10 @@ public final class FlashlightUpgrades {
     }
 
     private static void collectEnabledFlashlights(Player player, FlashlightLights.SourceSink sink) {
+        // Scan every worn or held backpack: a player can carry the base flashlight in one and the
+        // advanced one in another, and the stronger (advanced) light wins.
+        boolean[] found = {false};
+        boolean[] advanced = {false};
         PlayerInventoryProvider.get().runOnBackpacks(player, (stack, handlerName, identifier, slot) -> {
             if (!isWornOrHeld(player, handlerName, slot)) {
                 return false;
@@ -41,12 +47,18 @@ public final class FlashlightUpgrades {
             UpgradeHandler upgrades = backpack.getUpgradeHandler();
             for (FlashlightUpgradeItem.Wrapper wrapper : upgrades.getTypeWrappers(FlashlightUpgradeItem.TYPE)) {
                 if (wrapper.isEnabled()) {
-                    sink.accept(player);
-                    return true;
+                    found[0] = true;
+                    if (wrapper.getUpgradeStack().getItem() instanceof AdvancedFlashlightUpgradeItem) {
+                        advanced[0] = true;
+                    }
                 }
             }
+            // Returning false keeps scanning the remaining backpacks.
             return false;
         });
+        if (found[0]) {
+            sink.accept(player, advanced[0]);
+        }
     }
 
     /**

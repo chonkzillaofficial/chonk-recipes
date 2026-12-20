@@ -4,6 +4,8 @@
   "item.chonk_recipes.deepslate_dust": "Deepslate Dust",
   "item.chonk_recipes.flashlight_upgrade": "Flashlight Upgrade",
   "item.chonk_recipes.flashlight_upgrade.tooltip": "Lights the area around you when enabled in a worn or held backpack. Toggle it with the backpack upgrade switch or the upgrade keybind.",
+  "item.chonk_recipes.advanced_flashlight_upgrade": "Advanced Flashlight Upgrade",
+  "item.chonk_recipes.advanced_flashlight_upgrade.tooltip": "Lights a much wider area around you: full brightness out to 9 blocks,\nfading out at about 23 blocks (3x the Flashlight Upgrade's radius).\nWorks when enabled in a worn or held backpack. Toggle it with the\nbackpack upgrade switch or the upgrade keybind.",
   "gui.chonk_recipes.error.add.flashlight_exists": "This backpack already has a Flashlight Upgrade",
   "block.chonk_recipes.experience_still": "Experience Still",
   "item.chonk_recipes.chonk_wrench": "Chonk Wrench",
