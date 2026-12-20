@@ -5,6 +5,12 @@ Only versions published on CurseForge are tagged releases. Everything under
 
 ## Unreleased (dev branch)
 
+### BuildCraft Filter Expander and Filter Copier (unreleased)
+
+- **Filter Expander** (`chonk_recipes:filter_expander`): shaped recipe (`GDG / ICI / GRG` with glass blocks, diamond, iron ingots, `#chonk_recipes:engineered_pipe_circuits`, and redstone dust). Shift+Right-click onto an existing BuildCraft Diamond Sorting Pipe (item or fluid) to add 4 extra filter slots per side (9 -> 13 on all 6 sides, 78 total) without removing existing filters in slots 0..8. One expander per pipe; adds a 10/16 metallic-diamond collar wrap around the pipe center, widens the Diamond Pipe GUI to 13 columns with centered player inventory and JEI ghost-drop coverage on all 78 slots, persists across world save/reload and pipe rotation, and drops back when the pipe is broken.
+- **Filter Copier** (`chonk_recipes:filter_copier`): reusable handheld tool (max stack 1), shaped recipe (` I  / ICI /  P ` with iron ingots, `#chonk_recipes:engineered_pipe_circuits`, and paper). Shift+Right-click a compatible filtered pipe (BuildCraft Diamond Sorting item/fluid 9-slot or 13-slot, Diamond Wooden Extraction item/fluid, Emzuli, Chonk Recipes Engineered Diamond Extraction item/fluid, and Obsidian Diamond) to copy its filters (and mode/colours), Right-click a matching pipe to paste (with action-bar warning when pasting 13-slot onto unexpanded 9-slot and clean refusal on incompatible pipe types), and Shift+Right-click air to clear.
+- Added dedicated-server harness `runFilterutilTest` (41 checks).
+
 ### Engineered pipe recipes, fluid rate, tooltips and JEI ghost filters (unreleased)
 
 - Engineered Diamond Wooden Pipe recipe is now shaped: glass block corners

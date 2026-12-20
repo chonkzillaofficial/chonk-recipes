@@ -67,6 +67,10 @@
     {
       "type": "minecraft:single",
       "resource": "chonk_recipes:block/pipe/engineered_diamond_wood_fluid_housing_on"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chonk_recipes:block/pipe/filter_expander_wrap"
     }
   ]
 }

@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "buildcrafttransport"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "#c:ingots/iron",
+    "C": "#chonk_recipes:engineered_pipe_circuits",
+    "P": "minecraft:paper"
+  },
+  "pattern": [
+    " I ",
+    "ICI",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "chonk_recipes:filter_copier"
+  }
+}

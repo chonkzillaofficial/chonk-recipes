@@ -119,6 +119,7 @@ public class ChonkRecipes {
         if (ModList.get().isLoaded("buildcrafttransport")) {
             com.chonkzilla.chonkrecipes.bc.ObsidianDiamondPipes.init(modEventBus);
             com.chonkzilla.chonkrecipes.bc.EngineeredPipes.init(modEventBus);
+            com.chonkzilla.chonkrecipes.bc.PipeUtilities.init(modEventBus);
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 modEventBus.addListener(com.chonkzilla.chonkrecipes.bc.ObsidianDiamondClient::registerScreens);
             }

@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.chonkzilla.chonkrecipes.bc.EngineeredPipeGeometry;
+import com.chonkzilla.chonkrecipes.bc.FilterExpanderGeometry;
 
 import buildcraft.transport.block.BlockPipeHolder;
 import buildcraft.transport.pipe.Pipe;
@@ -21,8 +22,9 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Collision, selection and wrench hit boxes must match the 10/16 housing.
- * BuildCraft caches connection shapes by distance only, so engineered pipes
+ * Collision, selection and wrench hit boxes must match the 10/16 housing on
+ * engineered pipes and Filter-Expander-wrapped Diamond Sorting Pipes.
+ * BuildCraft caches connection shapes by distance only, so thick-center pipes
  * get their own shapes here and never enter that 8/16 cache.
  */
 @Mixin(value = BlockPipeHolder.class, remap = false)
@@ -30,9 +32,14 @@ public abstract class BlockPipeHolderShapeMixin {
     @Unique
     private static Constructor<?> chonkRecipes$shapeDataCtor;
 
+    @Unique
+    private static boolean chonkRecipes$hasThickCenter(Pipe pipe) {
+        return EngineeredPipeGeometry.isEngineeredPipe(pipe) || FilterExpanderGeometry.isExpandedDiamondPipe(pipe);
+    }
+
     @Inject(method = "getCachedConnectionShapes", at = @At("HEAD"), cancellable = true)
     private static void chonkRecipes$engineeredShapes(Pipe pipe, CallbackInfoReturnable<Object> cir) {
-        if (!EngineeredPipeGeometry.isEngineeredPipe(pipe)) {
+        if (!chonkRecipes$hasThickCenter(pipe)) {
             return;
         }
         try {
@@ -47,14 +54,14 @@ public abstract class BlockPipeHolderShapeMixin {
                 EngineeredPipeGeometry.faces(pipe)
             ));
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Could not build engineered pipe collision shapes", e);
+            throw new IllegalStateException("Could not build thick pipe collision shapes", e);
         }
     }
 
     @Inject(method = "getAllShape", at = @At("RETURN"))
     private void chonkRecipes$engineeredAllShape(BlockGetter world, BlockPos pos, CallbackInfoReturnable<VoxelShape[]> cir) {
         TilePipeHolder tile = BlockPipeHolder.getPipe(world, pos, false);
-        if (tile == null || !EngineeredPipeGeometry.isEngineeredPipe(tile.getPipe())) {
+        if (tile == null || !chonkRecipes$hasThickCenter(tile.getPipe())) {
             return;
         }
         VoxelShape[] result = cir.getReturnValue();
@@ -73,7 +80,7 @@ public abstract class BlockPipeHolderShapeMixin {
 
     @Inject(method = "computSubhit", at = @At("RETURN"), cancellable = true)
     private static void chonkRecipes$engineeredHitFacing(TilePipeHolder tile, Vec3 inside, int octant, CallbackInfoReturnable<Integer> cir) {
-        if (tile == null || !EngineeredPipeGeometry.isEngineeredPipe(tile.getPipe())) {
+        if (tile == null || !chonkRecipes$hasThickCenter(tile.getPipe())) {
             return;
         }
         Integer value = cir.getReturnValue();

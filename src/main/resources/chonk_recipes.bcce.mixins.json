@@ -5,10 +5,15 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "PipeApiFluidInfoMixin",
-    "BlockPipeHolderShapeMixin"
+    "BlockPipeHolderShapeMixin",
+    "PipeBehaviourDiamondMixin",
+    "PipeBehaviourDiamondItemMixin",
+    "PipeBehaviourDiamondFluidMixin",
+    "ContainerDiamondPipeMixin"
   ],
   "client": [
-    "PipeBaseModelGenStandardMixin"
+    "PipeBaseModelGenStandardMixin",
+    "GuiDiamondPipeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
