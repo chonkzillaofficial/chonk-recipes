@@ -13,8 +13,8 @@
   "category": "misc",
   "group": "chonk_recipes:engineered_pipes",
   "ingredients": [
-    "chonk_recipes:engineered_wood_fluid",
-    "minecraft:diamond"
+    "chonk_recipes:engineered_diamond_wood_item",
+    "buildcrafttransport:waterproof"
   ],
   "result": {
     "count": 1,

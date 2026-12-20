@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "buildcraftsilicon:redstone_chipset/iron",
+      "required": false
+    },
+    {
+      "id": "ic2r:circuit",
+      "required": false
+    }
+  ]
+}

@@ -9,12 +9,20 @@
       "modid": "buildcrafttransport"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "group": "chonk_recipes:engineered_pipes",
-  "ingredients": [
-    "chonk_recipes:engineered_wood_item",
-    "minecraft:diamond"
+  "key": {
+    "G": "#c:glass_blocks",
+    "D": "#c:gears/diamond",
+    "I": "#c:ingots/iron",
+    "P": "chonk_recipes:engineered_wood_item",
+    "C": "#chonk_recipes:engineered_pipe_circuits"
+  },
+  "pattern": [
+    "GDG",
+    "IPI",
+    "GCG"
   ],
   "result": {
     "count": 1,

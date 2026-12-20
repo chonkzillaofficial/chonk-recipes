@@ -36,6 +36,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -159,28 +160,59 @@ public final class EngineeredDiamondPipeTest {
         check(diaFluid == EngineeredPipes.DIAMOND_FLUID.get(), "fluid_registered", String.valueOf(diaFluid));
         check(EngineeredPipes.isEngineered(EngineeredPipes.DEFINITION_DIAMOND_ITEM)
             && EngineeredPipes.isEngineered(EngineeredPipes.DEFINITION_DIAMOND_FLUID), "counts_as_engineered_pipe", "housing/ring geometry applies");
-        for (String kind : new String[] {"item", "fluid"}) {
-            var rec = srv.getRecipeManager().byKey(ResourceKey.<Recipe<?>>create(Registries.RECIPE, Identifier.parse("chonk_recipes:engineered_diamond_wood_" + kind)));
-            check(rec.isPresent(), "recipe_" + kind + "_present", String.valueOf(rec.map(r -> r.id()).orElse(null)));
-            Item eng = item("chonk_recipes:engineered_wood_" + kind);
-            List<ItemStack> grid = List.of(new ItemStack(eng), new ItemStack(Items.DIAMOND));
-            CraftingInput input = CraftingInput.of(2, 1, grid);
-            var match = srv.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, w);
-            ItemStack out = match.map(h -> h.value().assemble(input)).orElse(ItemStack.EMPTY);
-            check(out.getItem() == (kind.equals("item") ? diaItem : diaFluid), "recipe_" + kind + "_crafts",
-                "matched=" + match.map(h -> h.id().identifier().toString()).orElse("none") + " out=" + out);
-            Item other = item("chonk_recipes:engineered_wood_" + (kind.equals("item") ? "fluid" : "item"));
-            CraftingInput wrong = CraftingInput.of(2, 1, List.of(new ItemStack(other), new ItemStack(Items.DIAMOND)));
-            var wrongMatch = srv.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, wrong, w);
-            ItemStack wrongOut = wrongMatch.map(h -> h.value().assemble(wrong)).orElse(ItemStack.EMPTY);
-            check(wrongOut.getItem() != (kind.equals("item") ? diaItem : diaFluid), "recipe_" + kind + "_needs_matching_engineered_pipe", "out=" + wrongOut);
+        {
+            // Item: glass corners, diamond gear top, iron ingots beside the Engineered Wooden Extraction Pipe,
+            // BuildCraft iron chipset or IC2 electronic circuit at the bottom.
+            var rec = srv.getRecipeManager().byKey(ResourceKey.<Recipe<?>>create(Registries.RECIPE, Identifier.parse("chonk_recipes:engineered_diamond_wood_item")));
+            check(rec.isPresent(), "recipe_item_present", String.valueOf(rec.map(r -> r.id()).orElse(null)));
+            Item glass = Items.GLASS, stained = item("minecraft:orange_stained_glass");
+            Item gear = item("buildcraftcore:gears/gear_diamond");
+            Item iron = Items.IRON_INGOT;
+            Item eng = item("chonk_recipes:engineered_wood_item");
+            for (String circuitId : new String[] {"buildcraftsilicon:redstone_chipset/iron", "ic2r:circuit"}) {
+                Item circuit = item(circuitId);
+                CraftingInput input = CraftingInput.of(3, 3, List.of(
+                    new ItemStack(glass), new ItemStack(gear), new ItemStack(stained),
+                    new ItemStack(iron), new ItemStack(eng), new ItemStack(iron),
+                    new ItemStack(stained), new ItemStack(circuit), new ItemStack(glass)));
+                var match = srv.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, w);
+                ItemStack out = match.map(h -> h.value().assemble(input)).orElse(ItemStack.EMPTY);
+                check(circuit != Items.AIR && out.getItem() == diaItem, "recipe_item_crafts_with_" + circuitId.replace('/', '_').replace(':', '_'),
+                    "matched=" + match.map(h -> h.id().identifier().toString()).orElse("none") + " out=" + out);
+            }
+            CraftingInput old = CraftingInput.of(2, 1, List.of(new ItemStack(eng), new ItemStack(Items.DIAMOND)));
+            var oldMatch = srv.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, old, w);
+            check(oldMatch.isEmpty() || oldMatch.get().value().assemble(old).getItem() != diaItem, "recipe_item_old_diamond_recipe_gone",
+                "matched=" + oldMatch.map(h -> h.id().identifier().toString()).orElse("none"));
+            CraftingInput noCircuit = CraftingInput.of(3, 3, List.of(
+                new ItemStack(glass), new ItemStack(gear), new ItemStack(glass),
+                new ItemStack(iron), new ItemStack(eng), new ItemStack(iron),
+                new ItemStack(glass), ItemStack.EMPTY, new ItemStack(glass)));
+            var noMatch = srv.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, noCircuit, w);
+            check(noMatch.isEmpty() || noMatch.get().value().assemble(noCircuit).getItem() != diaItem, "recipe_item_needs_circuit",
+                "matched=" + noMatch.map(h -> h.id().identifier().toString()).orElse("none"));
+            // Fluid: Engineered Diamond Wooden Pipe + 1 Pipe Sealant.
+            var frec = srv.getRecipeManager().byKey(ResourceKey.<Recipe<?>>create(Registries.RECIPE, Identifier.parse("chonk_recipes:engineered_diamond_wood_fluid")));
+            check(frec.isPresent(), "recipe_fluid_present", String.valueOf(frec.map(r -> r.id()).orElse(null)));
+            Item sealant = item("buildcrafttransport:waterproof");
+            CraftingInput fin = CraftingInput.of(2, 1, List.of(new ItemStack(diaItem), new ItemStack(sealant)));
+            var fmatch = srv.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, fin, w);
+            ItemStack fout = fmatch.map(h -> h.value().assemble(fin)).orElse(ItemStack.EMPTY);
+            check(sealant != Items.AIR && fout.getItem() == diaFluid, "recipe_fluid_crafts_from_diamond_item_and_sealant",
+                "matched=" + fmatch.map(h -> h.id().identifier().toString()).orElse("none") + " out=" + fout);
+            CraftingInput fwrong = CraftingInput.of(2, 1, List.of(new ItemStack(item("chonk_recipes:engineered_wood_fluid")), new ItemStack(Items.DIAMOND)));
+            var fw = srv.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, fwrong, w);
+            check(fw.isEmpty() || fw.get().value().assemble(fwrong).getItem() != diaFluid, "recipe_fluid_old_diamond_recipe_gone",
+                "matched=" + fw.map(h -> h.id().identifier().toString()).orElse("none"));
         }
         if (BCTransportPipes.woodFluid != null) {
             PipeApi.FluidTransferInfo wood = PipeApi.getFluidTransferInfo(BCTransportPipes.woodFluid);
             PipeApi.FluidTransferInfo ours = PipeApi.getFluidTransferInfo(EngineeredPipes.DEFINITION_DIAMOND_FLUID);
             PipeApi.FluidTransferInfo bcDia = BCTransportPipes.diaWoodFluid != null ? PipeApi.getFluidTransferInfo(BCTransportPipes.diaWoodFluid) : null;
-            check(ours != null && wood != null && ours.transferPerTick == wood.transferPerTick,
-                "fluid_rate_is_wooden_fluid_rate", "ours=" + info(ours) + " wood=" + info(wood) + " bcDiamondWood=" + info(bcDia));
+            PipeApi.FluidTransferInfo base = PipeApi.getFluidTransferInfo(EngineeredPipes.DEFINITION_FLUID);
+            check(ours != null && ours.transferPerTick == 40 && base != null && base.transferPerTick == 40
+                    && wood != null && ours.transferDelayMultiplier == wood.transferDelayMultiplier,
+                "fluid_rate_is_40mb_per_tick", "diamond=" + info(ours) + " engineeredWood=" + info(base) + " wood=" + info(wood) + " bcDiamondWood=" + info(bcDia));
         }
 
         // --- rigs. Phase A: source holds cobblestone + dirt (water for fluids). Phase B: only dirt (lava).
@@ -399,6 +431,13 @@ public final class EngineeredDiamondPipeTest {
             if (tick >= PHASE_TICKS * 2) {
                 running = false;
                 evaluateB();
+                try {
+                    phantomPacketChecks();
+                } catch (Throwable t) {
+                    failures++;
+                    t.printStackTrace();
+                    log("FAIL phantom packet checks threw " + t);
+                }
                 finish(event.getServer());
             }
         }
@@ -524,6 +563,69 @@ public final class EngineeredDiamondPipeTest {
             Rig off = rig(k + "_ours_off");
             check(a0(off) == 0 && a1(off) == 0, k + "_off_extracts_nothing_phaseB", describe(off));
             log("INFO " + k + " rr_block phaseB " + describe(block));
+        }
+    }
+
+    /** Server side of JEI ghost dragging: the packet sets phantom filter slots only in the open, valid menu. */
+    static void phantomPacketChecks() {
+        Rig itemRig = rig("item_ours_whitelist"), fluidRig = rig("fluid_ours_whitelist");
+        PipeBehaviourEngineeredDiamondWood item = itemRig.ours(), fluid = fluidRig.ours();
+        placer.snapTo(itemRig.pipePos.getX() + 0.5, itemRig.pipePos.getY(), itemRig.pipePos.getZ() + 1.5);
+        placer.containerMenu = new EngineeredDiamondPipeMenu(7, placer.getInventory(), item);
+        AbstractContainerMenu menu = placer.containerMenu;
+        int id = menu.containerId;
+        check(menu instanceof EngineeredDiamondPipeMenu, "packet_menu_open", String.valueOf(menu));
+        int phantom = -1, playerSlot = -1;
+        for (int i = 0; i < menu.slots.size(); i++) {
+            if (phantom < 0 && menu.slots.get(i) instanceof buildcraft.lib.gui.slot.SlotPhantom ph && ph.handlerIndex == 5) phantom = i;
+            if (playerSlot < 0 && !(menu.slots.get(i) instanceof buildcraft.lib.gui.slot.SlotPhantom)) playerSlot = i;
+        }
+        boolean ok = com.chonkzilla.chonkrecipes.network.SetPhantomFilterPayload.apply(placer, id, phantom, new ItemStack(Items.DIAMOND, 7));
+        check(ok && item.filters.getStackInSlot(5).getItem() == Items.DIAMOND && item.filters.getStackInSlot(5).getCount() == 1,
+            "packet_sets_phantom_filter", "ok=" + ok + " slot5=" + item.filters.getStackInSlot(5));
+        boolean wrongId = com.chonkzilla.chonkrecipes.network.SetPhantomFilterPayload.apply(placer, id + 1, phantom, new ItemStack(Items.DIRT));
+        check(!wrongId && item.filters.getStackInSlot(5).getItem() == Items.DIAMOND, "packet_rejects_wrong_menu_id", "applied=" + wrongId);
+        boolean notPhantom = com.chonkzilla.chonkrecipes.network.SetPhantomFilterPayload.apply(placer, id, playerSlot, new ItemStack(Items.DIRT));
+        check(!notPhantom, "packet_rejects_non_phantom_slot", "applied=" + notPhantom + " slot=" + playerSlot);
+        boolean outOfRange = com.chonkzilla.chonkrecipes.network.SetPhantomFilterPayload.apply(placer, id, 9999, new ItemStack(Items.DIRT))
+            || com.chonkzilla.chonkrecipes.network.SetPhantomFilterPayload.apply(placer, id, -1, new ItemStack(Items.DIRT));
+        check(!outOfRange, "packet_rejects_slot_out_of_range", "applied=" + outOfRange);
+        boolean empty = com.chonkzilla.chonkrecipes.network.SetPhantomFilterPayload.apply(placer, id, phantom, ItemStack.EMPTY);
+        check(!empty && item.filters.getStackInSlot(5).getItem() == Items.DIAMOND, "packet_rejects_empty_stack", "applied=" + empty);
+        placer.containerMenu = placer.inventoryMenu;
+        boolean closed = com.chonkzilla.chonkrecipes.network.SetPhantomFilterPayload.apply(placer, id, phantom, new ItemStack(Items.DIRT));
+        check(!closed && item.filters.getStackInSlot(5).getItem() == Items.DIAMOND, "packet_rejects_closed_menu", "applied=" + closed);
+
+        // BuildCraft's own diamond wooden fluid pipe GUI: a fluid stored as its bucket.
+        placer.snapTo(fluidRig.pipePos.getX() + 0.5, fluidRig.pipePos.getY(), fluidRig.pipePos.getZ() + 1.5);
+        placer.containerMenu = new EngineeredDiamondPipeMenu(8, placer.getInventory(), fluid);
+        menu = placer.containerMenu;
+        int fphantom = -1;
+        for (int i = 0; i < menu.slots.size(); i++) {
+            if (menu.slots.get(i) instanceof buildcraft.lib.gui.slot.SlotPhantom ph && ph.handlerIndex == 2) { fphantom = i; break; }
+        }
+        boolean fok = com.chonkzilla.chonkrecipes.network.SetPhantomFilterPayload.apply(placer, menu.containerId, fphantom, new ItemStack(Items.LAVA_BUCKET));
+        check(fok && fluid.filters.getStackInSlot(2).getItem() == Items.LAVA_BUCKET, "packet_sets_fluid_filter_bucket",
+            "ok=" + fok + " slot2=" + fluid.filters.getStackInSlot(2));
+        placer.containerMenu = placer.inventoryMenu;
+
+        // BuildCraft diamond wooden pipe screen's menu (BC's own filter pipe).
+        Rig bc = rig("item_bc_whitelist");
+        if (bc.pipe.getPipe().getBehaviour() instanceof PipeBehaviourWoodDiamond bcBehaviour) {
+            placer.snapTo(bc.pipePos.getX() + 0.5, bc.pipePos.getY(), bc.pipePos.getZ() + 1.5);
+            placer.containerMenu = new buildcraft.transport.container.ContainerDiamondWoodPipe(9, placer.getInventory(), bcBehaviour.filters, bcBehaviour);
+            menu = placer.containerMenu;
+            int bphantom = -1, bindex = -1;
+            for (int i = 0; i < menu.slots.size(); i++) {
+                if (menu.slots.get(i) instanceof buildcraft.lib.gui.slot.SlotPhantom ph) { bphantom = i; bindex = ph.handlerIndex; break; }
+            }
+            boolean bok = bphantom >= 0 && com.chonkzilla.chonkrecipes.network.SetPhantomFilterPayload.apply(placer, menu.containerId, bphantom, new ItemStack(Items.GOLD_INGOT));
+            ItemStack stored = bok ? ((buildcraft.lib.gui.slot.SlotPhantom) menu.slots.get(bphantom)).getItem() : ItemStack.EMPTY;
+            check(menu instanceof buildcraft.transport.container.ContainerDiamondWoodPipe && bok && stored.getItem() == Items.GOLD_INGOT,
+                "packet_sets_bc_diamond_wood_filter", "menu=" + menu.getClass().getSimpleName() + " ok=" + bok + " stored=" + stored + " handlerIndex=" + bindex);
+            placer.containerMenu = placer.inventoryMenu;
+        } else {
+            check(false, "packet_sets_bc_diamond_wood_filter", "BC pipe is not a MenuProvider");
         }
     }
 

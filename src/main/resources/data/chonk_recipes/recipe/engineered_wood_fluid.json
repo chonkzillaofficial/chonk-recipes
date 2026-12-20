@@ -9,18 +9,12 @@
       "modid": "buildcrafttransport"
     }
   ],
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "group": "chonk_recipes:engineered_pipes",
-  "key": {
-    "E": "buildcraftcore:engine_redstone",
-    "G": "#c:gears/iron",
-    "P": "buildcrafttransport:wood_fluid"
-  },
-  "pattern": [
-    "EGE",
-    "GPG",
-    "EGE"
+  "ingredients": [
+    "chonk_recipes:engineered_wood_item",
+    "buildcrafttransport:waterproof"
   ],
   "result": {
     "count": 1,

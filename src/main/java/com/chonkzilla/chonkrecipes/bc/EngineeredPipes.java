@@ -34,6 +34,8 @@ public final class EngineeredPipes {
     public static final String ID_FLUID = "engineered_wood_fluid";
     public static final String ID_DIAMOND_ITEM = "engineered_diamond_wood_item";
     public static final String ID_DIAMOND_FLUID = "engineered_diamond_wood_fluid";
+    /** Fluid moved per tick by both engineered fluid pipes (a wooden fluid pipe moves 10 mB/t by default). */
+    public static final int FLUID_TRANSFER_PER_TICK = 40;
 
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ChonkRecipes.MODID);
     public static final DeferredHolder<MenuType<?>, MenuType<EngineeredPipeMenu>> MENU =

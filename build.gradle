@@ -314,6 +314,8 @@ dependencies {
     localRuntime files('libs/BuildCraft-Community-Edition-8.0.33+26.3+neoforge.jar')
     compileOnly files('libs/ic2r-neoforge-26.3.12.jar')
     compileOnly files('libs/BuildCraft-Community-Edition-8.0.33+26.3+neoforge.jar')
+    // JEI API for the filter pipe ghost ingredient handler (optional at runtime; JEI loads the plugin itself).
+    compileOnly files('libs/jei-26.3-neoforge-31.23.0.130.jar')
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

@@ -27,6 +27,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -53,7 +56,7 @@ public final class EngineeredDiamondPipeClientTest {
     private static int stepIndex, wait, ticks, totalTicks;
     private static boolean started, finished;
     private static File dir;
-    private static BlockPos pipePos, fluidPipePos, engPipePos;
+    private static BlockPos pipePos, fluidPipePos, engPipePos, bcDiaWoodItemPos, bcDiaFluidPos;
 
     private static boolean enabled() {
         return "engdiamondclient".equals(System.getProperty("chonk.test"));
@@ -231,7 +234,8 @@ public final class EngineeredDiamondPipeClientTest {
             placePipe(o.offset(0, 1, 0), new ItemStack(BCTransportItems.PIPE_ITEM_WOOD.get()));
             engPipePos = o.offset(1, 1, 0);
             placePipe(engPipePos, new ItemStack(EngineeredPipes.ITEM.get()));
-            placePipe(o.offset(2, 1, 0), new ItemStack(BCTransportItems.PIPE_ITEM_DIAWOOD.get()));
+            bcDiaWoodItemPos = o.offset(2, 1, 0);
+            placePipe(bcDiaWoodItemPos, new ItemStack(BCTransportItems.PIPE_ITEM_DIAWOOD.get()));
             level().setBlock(o.offset(3, 1, 0), Blocks.CHEST.defaultBlockState(), 3);
 
             level().setBlock(o.offset(-2, 1, 2), BCFactoryBlocks.TANK_BLOCK.get().defaultBlockState(), 3);
@@ -239,7 +243,8 @@ public final class EngineeredDiamondPipeClientTest {
             placePipe(fluidPipePos, new ItemStack(EngineeredPipes.DIAMOND_FLUID.get()));
             placePipe(o.offset(0, 1, 2), new ItemStack(BCTransportItems.PIPE_FLUID_WOOD.get()));
             placePipe(o.offset(1, 1, 2), new ItemStack(EngineeredPipes.FLUID.get()));
-            placePipe(o.offset(2, 1, 2), new ItemStack(BCTransportItems.PIPE_FLUID_DIAWOOD.get()));
+            bcDiaFluidPos = o.offset(2, 1, 2);
+            placePipe(bcDiaFluidPos, new ItemStack(BCTransportItems.PIPE_FLUID_DIAWOOD.get()));
             for (BlockPos q : BlockPos.betweenClosed(o.offset(-2, 1, 0), o.offset(3, 1, 2))) {
                 if (level().getBlockEntity(q) instanceof TilePipeHolder t) {
                     t.neighbourBlockChanged(level().getBlockState(q), q, false);
@@ -315,8 +320,197 @@ public final class EngineeredDiamondPipeClientTest {
             mc().player.closeContainer();
             return (ok ? "PASS" : "FAIL") + " fluid pipe gui opens in round robin";
         }));
+        // TC-138 checks: tooltip line breaks, and JEI ghost dragging (when JEI is in the run's mods folder).
+        steps.add(new Step("tooltip lines", () -> {
+            for (String id : new String[] {"engineered_wood_item", "engineered_wood_fluid", "engineered_diamond_wood_item", "engineered_diamond_wood_fluid"}) {
+                String tip = net.minecraft.locale.Language.getInstance().getOrDefault("tip.pipe.chonk_recipes." + id);
+                var lines = com.chonkzilla.chonkrecipes.client.TooltipLineBreaks.splitLines(net.minecraft.network.chat.Component.literal(tip));
+                StringBuilder sb = new StringBuilder();
+                for (var l : lines) sb.append(" [").append(l.getString()).append("]");
+                log((tip.contains("\n") && lines.size() >= 3 ? "PASS" : "FAIL") + " tooltip " + id + " lines=" + lines.size() + sb);
+            }
+        }, 2, null, null));
+        steps.add(new Step("inventory tooltips", () -> server(() -> {
+            sp().getInventory().setItem(0, new ItemStack(EngineeredPipes.DIAMOND_ITEM.get()));
+            sp().getInventory().setItem(1, new ItemStack(EngineeredPipes.DIAMOND_FLUID.get()));
+            sp().getInventory().setItem(2, new ItemStack(EngineeredPipes.ITEM.get()));
+            sp().getInventory().setItem(3, new ItemStack(EngineeredPipes.FLUID.get()));
+        }), 5, null, null));
+        steps.add(new Step("open inventory", () -> mc().gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc().player)), 20, null, () ->
+            "INFO inventory screen=" + mc().gui.screen()));
+        String[] tipIds = {"engineered_diamond_wood_item", "engineered_diamond_wood_fluid", "engineered_wood_item", "engineered_wood_fluid"};
+        for (int i = 0; i < 4; i++) {
+            final int slot = i;
+            steps.add(new Step("hover hotbar " + i, () -> {
+                if (mc().gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> scr) {
+                    // survival inventory: hotbar slots are the last 9 slots
+                    var menu = scr.getMenu();
+                    net.minecraft.world.inventory.Slot target = null;
+                    for (var sl : menu.slots) {
+                        if (sl.container == mc().player.getInventory() && sl.getContainerSlot() == slot) target = sl;
+                    }
+                    if (target != null) {
+                        osMove(scr.getLeftPos() + target.x + 8, scr.getTopPos() + target.y + 8);
+                    }
+                }
+            }, 20, "tc138_tooltip_" + tipIds[i] + ".png", () -> "INFO tooltip photographed for " + tipIds[slot]));
+        }
+
+        steps.add(new Step("close inventory", () -> mc().player.closeContainer(), 10, null, null));
+        jeiGhostSteps("jei_engdiamond_item", () -> serverBehaviour(pipePos), pipePos, new ItemStack(Items.GOLD_INGOT), null, 4);
+        jeiGhostSteps("jei_engdiamond_fluid", () -> serverBehaviour(fluidPipePos), fluidPipePos, new ItemStack(Items.WATER_BUCKET), Fluids.LAVA, 6);
+        jeiGhostSteps("jei_bc_diamond_wood_item", () -> bcBehaviour(bcDiaWoodItemPos), bcDiaWoodItemPos, new ItemStack(Items.EMERALD), null, 3);
+        jeiGhostSteps("jei_bc_diamond_fluid", () -> bcBehaviour(bcDiaFluidPos), bcDiaFluidPos, new ItemStack(Items.WATER_BUCKET), Fluids.LAVA, 2);
         steps.add(new Step("hotbar", () -> server(() -> {
             sp().teleportTo(level(), pipePos.getX() + 0.8, pipePos.getY() + 1.6, pipePos.getZ() + 3.2, Set.of(), 190f, 30f, false);
         }), 40, "engdiamond_10_pipes_closeup.png", () -> "INFO close-up photographed"));
+    }
+
+    private static String osMove(double guiX, double guiY) {
+        try {
+            double scale = mc().getWindow().getGuiScale();
+            int px = (int) Math.round(guiX * scale);
+            int py = (int) Math.round(guiY * scale);
+            String display = System.getenv("DISPLAY");
+            ProcessBuilder find = new ProcessBuilder("xdotool", "search", "--onlyvisible", "--pid", String.valueOf(ProcessHandle.current().pid()));
+            find.environment().put("DISPLAY", display);
+            Process fp = find.start();
+            String out = new String(fp.getInputStream().readAllBytes()).trim();
+            fp.waitFor();
+            String win = out.isEmpty() ? null : out.split("\s+")[out.split("\s+").length - 1];
+            if (win == null) {
+                log("INFO no X window found");
+                return "no window";
+            }
+            for (int[] d : new int[][] {{5, 5}, {0, 0}}) {
+                ProcessBuilder mv = new ProcessBuilder("xdotool", "mousemove", "--window", win, String.valueOf(px + d[0]), String.valueOf(py + d[1]));
+                mv.environment().put("DISPLAY", display);
+                mv.start().waitFor();
+                Thread.sleep(100);
+            }
+            return "moved";
+        } catch (Exception e) {
+            log("INFO xdotool failed " + e);
+            return "failed";
+        }
+    }
+
+    /** Drives JEI's registered ghost handler for the open screen the way JEI does on a drop. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static String jeiGhostChecks() {
+        try {
+            Class.forName("mezz.jei.api.runtime.IJeiRuntime");
+        } catch (ClassNotFoundException e) {
+            return "SKIP jei not installed";
+        }
+        StringBuilder out = new StringBuilder();
+        try {
+            Object runtime = Class.forName("mezz.jei.common.Internal").getMethod("getJeiRuntime").invoke(null);
+            Object screenHelper = runtime.getClass().getMethod("getScreenHelper").invoke(runtime);
+            out.append("runtime=").append(runtime != null).append(' ');
+        } catch (Throwable t) {
+            out.append("runtime lookup: ").append(t).append(' ');
+        }
+        return "INFO jei " + out;
+    }
+
+    private static Object bcBehaviour(BlockPos pos) {
+        return level().getBlockEntity(pos) instanceof TilePipeHolder t && t.getPipe() != null ? t.getPipe().getBehaviour() : null;
+    }
+
+    private static ItemStack filterAt(Object behaviour, int index) {
+        try {
+            Object filters = behaviour.getClass().getField("filters").get(behaviour);
+            return (ItemStack) filters.getClass().getMethod("getStackInSlot", int.class).invoke(filters, index);
+        } catch (Exception e) {
+            return ItemStack.EMPTY;
+        }
+    }
+
+    private static int jeiTargets = -1;
+    private static String jeiInfo = "";
+
+    /** Uses the ghost handlers JEI registered for the open screen, exactly as JEI does when an ingredient is dropped. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void jeiDrop(Object ingredient, boolean fluidIngredient, int handlerIndex) {
+        jeiTargets = -1;
+        jeiInfo = "";
+        try {
+            if (net.neoforged.fml.ModList.get().isLoaded("jei") == false) {
+                jeiInfo = "jei not installed";
+                return;
+            }
+            Object runtime = Class.forName("mezz.jei.common.Internal").getMethod("getJeiRuntime").invoke(null);
+            Object screenHelper = Class.forName("mezz.jei.api.runtime.IJeiRuntime").getMethod("getScreenHelper").invoke(runtime);
+            Object ingredientManager = Class.forName("mezz.jei.api.runtime.IJeiRuntime").getMethod("getIngredientManager").invoke(runtime);
+            Object type = fluidIngredient
+                ? Class.forName("mezz.jei.api.neoforge.NeoForgeTypes").getField("FLUID_STACK").get(null)
+                : Class.forName("mezz.jei.api.constants.VanillaTypes").getField("ITEM_STACK").get(null);
+            Object value = fluidIngredient ? new FluidStack((net.minecraft.world.level.material.Fluid) ingredient, 1000) : ingredient;
+            java.util.Optional typedOpt = (java.util.Optional) ingredientManager.getClass()
+                .getMethod("createTypedIngredient", Class.forName("mezz.jei.api.ingredients.IIngredientType"), Object.class)
+                .invoke(ingredientManager, type, value);
+            if (typedOpt.isEmpty()) {
+                jeiInfo = "no typed ingredient";
+                return;
+            }
+            Object typed = typedOpt.get();
+            Screen screen = mc().gui.screen();
+            java.util.List handlers = (java.util.List) Class.forName("mezz.jei.api.runtime.IScreenHelper")
+                .getMethod("getGhostIngredientHandlers", Screen.class).invoke(screenHelper, screen);
+            jeiInfo = "screen=" + screen.getClass().getSimpleName() + " handlers=" + handlers.size();
+            if (!(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> containerScreen)) {
+                return;
+            }
+            net.minecraft.world.inventory.Slot target = null;
+            for (var sl : containerScreen.getMenu().slots) {
+                if (sl instanceof buildcraft.lib.gui.slot.SlotPhantom ph && ph.handlerIndex == handlerIndex) target = sl;
+            }
+            int count = 0;
+            for (Object h : handlers) {
+                java.util.List targets = (java.util.List) ((mezz.jei.api.gui.handlers.IGhostIngredientHandler) h).getTargetsTyped(screen, (mezz.jei.api.ingredients.ITypedIngredient) typed, true);
+                count += targets.size();
+                for (Object t : targets) {
+                    mezz.jei.api.gui.handlers.IGhostIngredientHandler.Target tt = (mezz.jei.api.gui.handlers.IGhostIngredientHandler.Target) t;
+                    net.minecraft.client.renderer.Rect2i area = tt.getArea();
+                    if (target != null && area.getX() == containerScreen.getLeftPos() + target.x && area.getY() == containerScreen.getTopPos() + target.y) {
+                        tt.accept(fluidIngredient ? ((mezz.jei.api.ingredients.ITypedIngredient) typed).getIngredient() : ((mezz.jei.api.ingredients.ITypedIngredient) typed).getIngredient());
+                        jeiInfo += " dropped on handlerIndex " + handlerIndex + " at " + area.getX() + "," + area.getY();
+                    }
+                }
+            }
+            jeiTargets = count;
+        } catch (Throwable t) {
+            jeiInfo += " threw " + t;
+            t.printStackTrace();
+        }
+    }
+
+    private static void jeiGhostSteps(String name, Supplier<Object> behaviour, BlockPos pos, ItemStack item, net.minecraft.world.level.material.Fluid fluid, int handlerIndex) {
+        steps.add(new Step(name + " open", () -> server(() -> {
+            Object b = behaviour.get();
+            sp().openMenu((net.minecraft.world.MenuProvider) b, buf -> buf.writeBlockPos(pos));
+        }), 30, null, () -> "INFO " + name + " screen=" + mc().gui.screen()));
+        steps.add(new Step(name + " item drop", () -> jeiDrop(item, false, handlerIndex), 20, name + "_item.png", () -> {
+            if (jeiInfo.contains("not installed")) return "SKIP " + name + " item: " + jeiInfo;
+            ItemStack stored = server(() -> filterAt(behaviour.get(), handlerIndex));
+            boolean ok = jeiTargets > 0 && ItemStack.isSameItem(stored, item);
+            return (ok ? "PASS" : "FAIL") + " " + name + " JEI ghost item drop: targets=" + jeiTargets + " stored=" + stored + " " + jeiInfo;
+        }));
+        if (fluid != null) {
+            steps.add(new Step(name + " fluid drop", () -> jeiDrop(fluid, true, handlerIndex + 1), 20, name + "_fluid.png", () -> {
+                if (jeiInfo.contains("not installed")) return "SKIP " + name + " fluid: " + jeiInfo;
+                ItemStack stored = server(() -> filterAt(behaviour.get(), handlerIndex + 1));
+                ItemStack bucket = fluid.getBucket() == null ? ItemStack.EMPTY : new ItemStack(fluid.getBucket());
+                boolean ok = jeiTargets > 0 && !bucket.isEmpty() && ItemStack.isSameItem(stored, bucket);
+                return (ok ? "PASS" : "FAIL") + " " + name + " JEI ghost fluid drop: targets=" + jeiTargets + " stored=" + stored + " expected=" + bucket + " " + jeiInfo;
+            }));
+        } else {
+            steps.add(new Step(name + " fluid refused", () -> jeiDrop(Fluids.WATER, true, handlerIndex + 1), 20, null, () -> {
+                if (jeiInfo.contains("not installed")) return "SKIP " + name + " fluid: " + jeiInfo;
+                return (jeiTargets == 0 ? "PASS" : "FAIL") + " " + name + " JEI offers no fluid targets on an item pipe: targets=" + jeiTargets + " " + jeiInfo;
+            }));
+        }
+        steps.add(new Step(name + " close", () -> mc().player.closeContainer(), 10, null, null));
     }
 }

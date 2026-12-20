@@ -128,9 +128,13 @@ public class ChonkRecipes {
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             modEventBus.addListener(com.chonkzilla.chonkrecipes.client.SolarPanelClient::registerScreens);
         }
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            com.chonkzilla.chonkrecipes.client.TooltipLineBreaks.registerClient();
+        }
         BLOCKS.register(modEventBus);
         BLOCK_ENTITY_TYPES.register(modEventBus);
         ITEMS.register(modEventBus);
+        modEventBus.addListener(com.chonkzilla.chonkrecipes.network.SetPhantomFilterPayload::register);
         modEventBus.addListener(this::addCreative);
         modEventBus.addListener(this::registerCapabilities);
         NeoForge.EVENT_BUS.addListener(ChonkWrenchEvents::onBreakBlock);

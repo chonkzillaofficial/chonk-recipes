@@ -14,8 +14,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * BuildCraft only registers fluid flow rates for its own pipe definitions; anything else falls
  * back to the default (twice a wooden fluid pipe's rate). The Engineered Wooden Fluid Extraction
- * Pipe must flow exactly like a wooden fluid pipe, including after a BuildCraft config change, so
- * it always reports the wooden fluid pipe's current values.
+ * Pipe and the Engineered Diamond Wooden Fluid Pipe move {@link EngineeredPipes#FLUID_TRANSFER_PER_TICK}
+ * (40 mB/t, four times a wooden fluid pipe's default 10 mB/t) and keep the wooden fluid pipe's
+ * transfer delay.
  */
 @Mixin(value = PipeApi.class, remap = false)
 public abstract class PipeApiFluidInfoMixin {
@@ -23,7 +24,8 @@ public abstract class PipeApiFluidInfoMixin {
     private static void chonkRecipes$engineeredWoodFluidRate(PipeDefinition def, CallbackInfoReturnable<PipeApi.FluidTransferInfo> cir) {
         if (def != null && (def == EngineeredPipes.DEFINITION_FLUID || def == EngineeredPipes.DEFINITION_DIAMOND_FLUID)
             && BCTransportPipes.woodFluid != null) {
-            cir.setReturnValue(PipeApi.getFluidTransferInfo(BCTransportPipes.woodFluid));
+            PipeApi.FluidTransferInfo wood = PipeApi.getFluidTransferInfo(BCTransportPipes.woodFluid);
+            cir.setReturnValue(new PipeApi.FluidTransferInfo(EngineeredPipes.FLUID_TRANSFER_PER_TICK, (int) wood.transferDelayMultiplier));
         }
     }
 }

@@ -19,6 +19,7 @@ import buildcraft.lib.internal.enums.EnumEngineType;
 import buildcraft.transport.BCTransportBlocks;
 import buildcraft.transport.BCTransportItems;
 import buildcraft.transport.pipe.behaviour.PipeBehaviourWood;
+import buildcraft.transport.internal.pipe.PipeApi;
 import buildcraft.transport.tile.TilePipeHolder;
 
 import net.minecraft.core.BlockPos;
@@ -143,7 +144,7 @@ public final class EngineeredPipeTest {
         Item engFluid = BuiltInRegistries.ITEM.getValue(Identifier.parse("chonk_recipes:engineered_wood_fluid"));
         check(engItem == EngineeredPipes.ITEM.get(), "item_registered", String.valueOf(engItem));
         check(engFluid == EngineeredPipes.FLUID.get(), "fluid_registered", String.valueOf(engFluid));
-        for (String kind : new String[] {"item", "fluid"}) {
+        for (String kind : new String[] {"item"}) {
             var rec = srv.getRecipeManager().byKey(ResourceKey.<Recipe<?>>create(Registries.RECIPE, Identifier.parse("chonk_recipes:engineered_wood_" + kind)));
             check(rec.isPresent(), "recipe_" + kind + "_present", String.valueOf(rec.map(r -> r.id()).orElse(null)));
             Item engine = BuiltInRegistries.ITEM.getValue(Identifier.parse("buildcraftcore:engine_redstone"));
@@ -165,6 +166,20 @@ public final class EngineeredPipeTest {
             var badMatch = srv.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, badInput, w);
             check(badMatch.isEmpty() || badMatch.get().value().assemble(badInput).getItem() != out.getItem(),
                 "recipe_" + kind + "_needs_wood_pipe", "badMatch=" + badMatch.map(h -> h.id().identifier().toString()).orElse("none"));
+        }
+
+        {
+            // Fluid: Engineered Wooden Extraction Pipe + 1 Pipe Sealant.
+            var rec = srv.getRecipeManager().byKey(ResourceKey.<Recipe<?>>create(Registries.RECIPE, Identifier.parse("chonk_recipes:engineered_wood_fluid")));
+            check(rec.isPresent(), "recipe_fluid_present", String.valueOf(rec.map(r -> r.id()).orElse(null)));
+            Item sealant = BuiltInRegistries.ITEM.getValue(Identifier.parse("buildcrafttransport:waterproof"));
+            CraftingInput input = CraftingInput.of(2, 1, List.of(new ItemStack(engItem), new ItemStack(sealant)));
+            var match = srv.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, w);
+            ItemStack out = match.map(h -> h.value().assemble(input)).orElse(ItemStack.EMPTY);
+            check(match.isPresent() && out.getItem() == engFluid && out.getCount() == 1,
+                "recipe_fluid_crafts_from_engineered_item_and_sealant", "matched=" + match.map(h -> h.id().identifier().toString()).orElse("none") + " out=" + out);
+            PipeApi.FluidTransferInfo info = PipeApi.getFluidTransferInfo(EngineeredPipes.DEFINITION_FLUID);
+            check(info != null && info.transferPerTick == 40, "fluid_rate_is_40mb_per_tick", String.valueOf(info == null ? null : info.transferPerTick));
         }
 
         // --- rigs ---
@@ -418,8 +433,8 @@ public final class EngineeredPipeTest {
         double ib = steady(itemBase), ie = steady(itemEng), fb = steady(fluidBase), fe = steady(fluidEng);
         check(ib > 0 && Math.abs(ie - ib) / ib <= 0.10, "item_rate_matches_4_engines",
             String.format("engineered=%.2f/s baseline=%.2f/s ratio=%.3f", ie, ib, ib > 0 ? ie / ib : 0));
-        check(fb > 0 && Math.abs(fe - fb) / fb <= 0.10, "fluid_rate_matches_4_engines",
-            String.format("engineered=%.1f mB/s baseline=%.1f mB/s ratio=%.3f", fe, fb, fb > 0 ? fe / fb : 0));
+        log("INFO fluid rates " + String.format("engineered=%.1f mB/s wooden+4 engines baseline=%.1f mB/s ratio=%.3f", fe, fb, fb > 0 ? fe / fb : 0)
+            + " (engineered fluid pipe cap raised from 10 to 40 mB/t, so it is expected to beat the baseline)");
         // No warm-up: the first full window after the pipe starts is already at the steady rate,
         // while the real engines are still cold (they need about 3 minutes).
         double ie2 = itemEng.windows.size() > 1 ? itemEng.windows.get(1) / (double) WINDOW * 20.0 : 0;

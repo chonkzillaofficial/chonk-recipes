@@ -5,6 +5,28 @@ Only versions published on CurseForge are tagged releases. Everything under
 
 ## Unreleased (dev branch)
 
+### Engineered pipe recipes, fluid rate, tooltips and JEI ghost filters (unreleased)
+
+- Engineered Diamond Wooden Pipe recipe is now shaped: glass block corners
+  (`#c:glass_blocks`), Diamond Gear on top, iron ingots on both sides of the
+  Engineered Wooden Extraction Pipe, and a BuildCraft Iron Chipset or IC2
+  Electronic Circuit on the bottom (`#chonk_recipes:engineered_pipe_circuits`,
+  both entries optional).
+- Engineered Diamond Wooden Fluid Pipe: Engineered Diamond Wooden Pipe + 1
+  BuildCraft Pipe Sealant (shapeless).
+- Engineered Wooden Fluid Extraction Pipe: Engineered Wooden Extraction Pipe +
+  1 Pipe Sealant (shapeless).
+- Both engineered fluid pipes now move 40 mB/t instead of the wooden fluid
+  pipe's 10 mB/t (same transfer delay).
+- The four engineered pipe descriptions are split into lines of about 50
+  characters, and tooltip lines containing line breaks are shown on separate
+  lines.
+- JEI: items (and fluids, as their bucket, on fluid pipes) can be dragged from
+  JEI into the phantom filter slots of the Engineered Diamond Wooden Pipe,
+  Obsidian Diamond Pipe, and BuildCraft's Diamond, Diamond wooden and Emerald
+  (Emzuli) pipe screens. The server packet only sets a phantom slot of the
+  menu the player has open.
+
 ### Engineered Diamond Wooden Pipe (1.1.25-dev)
 
 - New Engineered Diamond Wooden Pipe, item and fluid versions: the Engineered

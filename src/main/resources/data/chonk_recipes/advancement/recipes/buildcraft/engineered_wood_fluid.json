@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_wood_fluid_pipe": {
+    "has_engineered_wood_item": {
       "conditions": {
         "items": [
           {
-            "items": "buildcrafttransport:wood_fluid"
+            "items": "chonk_recipes:engineered_wood_item"
           }
         ]
       },
@@ -20,7 +20,7 @@
   },
   "requirements": [
     [
-      "has_wood_fluid_pipe",
+      "has_engineered_wood_item",
       "has_the_recipe"
     ]
   ],
