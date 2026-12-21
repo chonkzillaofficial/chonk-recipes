@@ -4,6 +4,7 @@ import com.chonkzilla.chonkrecipes.ae2.NuclearTerminalMenu;
 import com.chonkzilla.chonkrecipes.ae2.NuclearTerminalPayloads;
 import com.chonkzilla.chonkrecipes.ae2.ReactorLinkPart;
 import com.chonkzilla.chonkrecipes.ae2.ReactorTarget;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -86,7 +87,8 @@ public class NuclearTerminalScreen extends AbstractContainerScreen<NuclearTermin
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
+        // Minecraft 26.x numbers mouse buttons from 1 (left = InputConstants.MOUSE_BUTTON_LEFT = 1), so compare against the constant.
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             int rx = (int) event.x() - this.leftPos;
             int ry = (int) event.y() - this.topPos;
 

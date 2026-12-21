@@ -10,6 +10,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -40,6 +41,17 @@ public class NuclearTerminalMenu extends AbstractContainerMenu {
     private List<NuclearTerminalPayloads.ReactorEntry> clientEntries = List.of();
     private int clientSelectedIndex = -1;
 
+    /**
+     * Client-side copy of the selected reactor's chamber grid. AE2 grid nodes (and thus the ME grid and the
+     * Reactor Links on it) only exist on the server, so the client cannot resolve the reactor itself; instead it
+     * stores the slot contents the server synchronizes through the normal container slot packets.
+     */
+    private final NonNullList<ItemStack> clientGrid = NonNullList.withSize(ReactorTarget.GRID_SLOTS, ItemStack.EMPTY);
+
+    private boolean isClientMenu() {
+        return this.player.level().isClientSide();
+    }
+
     private final Container reactorProxy = new Container() {
         @Override
         public int getContainerSize() {
@@ -48,6 +60,12 @@ public class NuclearTerminalMenu extends AbstractContainerMenu {
 
         @Override
         public boolean isEmpty() {
+            if (isClientMenu()) {
+                for (ItemStack s : clientGrid) {
+                    if (!s.isEmpty()) return false;
+                }
+                return true;
+            }
             TileEntityNuclearReactorElectric r = activeReactor();
             if (r == null) return true;
             int cols = Math.min(ReactorTarget.MAX_COLS, r.getReactorSize());
@@ -62,6 +80,9 @@ public class NuclearTerminalMenu extends AbstractContainerMenu {
 
         @Override
         public ItemStack getItem(int index) {
+            if (isClientMenu()) {
+                return index >= 0 && index < ReactorTarget.GRID_SLOTS ? clientGrid.get(index) : ItemStack.EMPTY;
+            }
             TileEntityNuclearReactorElectric r = activeReactor();
             if (r == null) return ItemStack.EMPTY;
             int x = index % ReactorTarget.MAX_COLS;
@@ -73,6 +94,13 @@ public class NuclearTerminalMenu extends AbstractContainerMenu {
 
         @Override
         public ItemStack removeItem(int index, int count) {
+            if (isClientMenu()) {
+                if (index < 0 || index >= ReactorTarget.GRID_SLOTS || count <= 0) return ItemStack.EMPTY;
+                ItemStack cur = clientGrid.get(index);
+                ItemStack taken = cur.split(count);
+                if (cur.isEmpty()) clientGrid.set(index, ItemStack.EMPTY);
+                return taken;
+            }
             TileEntityNuclearReactorElectric r = activeReactor();
             if (r == null || count <= 0) return ItemStack.EMPTY;
             int x = index % ReactorTarget.MAX_COLS;
@@ -93,6 +121,12 @@ public class NuclearTerminalMenu extends AbstractContainerMenu {
 
         @Override
         public void setItem(int index, ItemStack stack) {
+            if (isClientMenu()) {
+                if (index >= 0 && index < ReactorTarget.GRID_SLOTS) {
+                    clientGrid.set(index, stack == null ? ItemStack.EMPTY : stack);
+                }
+                return;
+            }
             TileEntityNuclearReactorElectric r = activeReactor();
             if (r == null) return;
             int x = index % ReactorTarget.MAX_COLS;
