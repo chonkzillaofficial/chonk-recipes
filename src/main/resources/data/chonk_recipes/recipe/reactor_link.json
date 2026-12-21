@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LAL",
+    "FPN",
+    "LCL"
+  ],
+  "key": {
+    "L": "ic2r:lead_plate",
+    "A": "ic2r:advanced_circuit",
+    "F": "ae2:formation_core",
+    "N": "ae2:annihilation_core",
+    "P": "ae2:engineering_processor",
+    "C": "ae2:fluix_glass_cable"
+  },
+  "result": {
+    "id": "chonk_recipes:reactor_link",
+    "count": 1
+  }
+}

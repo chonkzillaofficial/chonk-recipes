@@ -152,6 +152,14 @@ neoForge {
         }
 
         // Client harness (xvfb): Engineered pipe GUI open/click + screenshots. Invoke: ./gradlew runEngpipeClient
+        // Dedicated-server harness for AE2 Reactor Link + Nuclear Terminal. Invoke: ./gradlew runNuclearTest
+        nuclearTest {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-nuclear-test')
+            systemProperty 'chonk.test', 'nuclear'
+            jvmArguments.add('-Xmx2G')
+        }
         filterutilTest {
             server()
             programArgument '--nogui'
@@ -323,6 +331,12 @@ dependencies {
     compileOnly files('libs/BuildCraft-Community-Edition-8.0.33+26.3+neoforge.jar')
     // JEI API for the filter pipe ghost ingredient handler (optional at runtime; JEI loads the plugin itself).
     compileOnly files('libs/jei-26.3-neoforge-31.23.0.130.jar')
+    // AE2 is optional at runtime (neoforge.mods.toml). Always compiled against; on runtime classpath for runNuclearTest or -Pchonk.withAe2.
+    compileOnly files('libs/appliedenergistics2-26.3.2-alpha.jar')
+    if (project.hasProperty('chonk.withAe2') || requestedTasks.any { it.contains('nuclear') }) {
+        localRuntime files('libs/appliedenergistics2-26.3.2-alpha.jar')
+        localRuntime files('libs/guideme-26.3.7-alpha.jar')
+    }
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

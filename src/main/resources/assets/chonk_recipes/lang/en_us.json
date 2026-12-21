@@ -140,5 +140,12 @@
   "filter_copier.chonk_recipes.mode.blacklist": "Blacklist",
   "filter_copier.chonk_recipes.mode.round_robin": "Round Robin",
   "filter_copier.chonk_recipes.mode.round_robin_blocking": "Round Robin (Blocking)",
-  "item.chonk_recipes.quantum_carved_pumpkin": "Quantum Carved Pumpkin"
+  "item.chonk_recipes.quantum_carved_pumpkin": "Quantum Carved Pumpkin",
+  "item.chonk_recipes.reactor_link": "ME Reactor Link",
+  "item.chonk_recipes.nuclear_terminal": "ME Nuclear Terminal",
+  "message.chonk_recipes.reactor_link.duplicate": "This nuclear reactor already has a Reactor Link at (%s, %s, %s).",
+  "message.chonk_recipes.reactor_link.no_reactor": "Reactor Link: No IC2R Nuclear Reactor attached.",
+  "message.chonk_recipes.reactor_link.status": "%s: %s EU/t | Heat: %s%% | Auto-Refill: %s",
+  "gui.chonk_recipes.nuclear_terminal.no_links": "No Reactor Links",
+  "gui.chonk_recipes.nuclear_terminal.select_prompt": "Attach a Reactor Link to an IC2R Nuclear Reactor"
 }

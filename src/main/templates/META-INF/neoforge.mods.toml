@@ -103,3 +103,12 @@ requiredMods=["buildcraftbuilders"]
     ordering="NONE"
     side="BOTH"
     reason="The Chonk Wrench implements BuildCraft's IToolWrench and calls BC rotate when this library is present."
+
+[[dependencies.${mod_id}]]
+    modId="ae2"
+    type="optional"
+    versionRange="[26.3,)"
+    ordering="AFTER"
+    side="BOTH"
+    reason="Optional: the Reactor Link and Nuclear Terminal are Applied Energistics 2 cable parts for monitoring and controlling IC2R nuclear reactors."
+

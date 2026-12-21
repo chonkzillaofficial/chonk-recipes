@@ -1,0 +1,16 @@
+{
+  "textures": {
+    "off": "chonk_recipes:part/nuclear_terminal_screen_off",
+    "particle": "#off"
+  },
+  "render_type": "minecraft:cutout",
+  "elements": [
+    {
+      "from": [2, 2, 0],
+      "to": [14, 14, 2],
+      "faces": {
+        "north": { "texture": "#off" }
+      }
+    }
+  ]
+}

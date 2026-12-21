@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "ae2:composite",
+    "models": [
+      {
+        "type": "ae2:status_indicator",
+        "active": "chonk_recipes:part/reactor_link_on",
+        "powered": "chonk_recipes:part/reactor_link_off",
+        "unpowered": "chonk_recipes:part/reactor_link_off"
+      },
+      {
+        "type": "ae2:status_indicator",
+        "active": "ae2:part/storage_bus_has_channel",
+        "powered": "ae2:part/storage_bus_on",
+        "unpowered": "ae2:part/storage_bus_off"
+      }
+    ]
+  }
+}

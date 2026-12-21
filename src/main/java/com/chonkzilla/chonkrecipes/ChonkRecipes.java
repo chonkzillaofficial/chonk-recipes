@@ -124,6 +124,10 @@ public class ChonkRecipes {
                 modEventBus.addListener(com.chonkzilla.chonkrecipes.bc.ObsidianDiamondClient::registerScreens);
             }
         }
+        // Soft dependency: Reactor Link and Nuclear Terminal require Applied Energistics 2.
+        if (ModList.get().isLoaded("ae2")) {
+            com.chonkzilla.chonkrecipes.ae2.NuclearAe2.init(modEventBus);
+        }
         com.chonkzilla.chonkrecipes.quantum.QuantumPumpkin.init(modEventBus);
         com.chonkzilla.chonkrecipes.block.ReinforcedBlocks.init(BLOCKS, ITEMS);
         com.chonkzilla.chonkrecipes.solar.SolarPanels.init(BLOCKS, ITEMS, BLOCK_ENTITY_TYPES, modEventBus);
