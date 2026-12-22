@@ -216,10 +216,17 @@ public class FilterCopierItem extends Item {
         }
         PipeFilterType savedType = saved.pipeType();
         PipeFilterType targetType = detectType(pipe);
-        if (targetType != savedType) {
+        if (!compatible(savedType, targetType)) {
             player.sendOverlayMessage(
                 Component.translatable("message.chonk_recipes.filter_copier.incompatible", Component.translatable(savedType.translationKey))
             );
+            return InteractionResult.SUCCESS;
+        }
+
+        int capacity = targetCapacity(pipe, targetType);
+        int needed = saved.nonEmptyCount();
+        if (capacity > 0 && needed > capacity) {
+            player.sendOverlayMessage(Component.translatable("message.chonk_recipes.filter_copier.too_many", needed, capacity));
             return InteractionResult.SUCCESS;
         }
 
@@ -242,6 +249,40 @@ public class FilterCopierItem extends Item {
     }
 
     public record PasteResult(int pasted, int dropped) {}
+
+    /** Slots in a Diamond Wooden Extraction Pipe or Engineered Diamond Wooden Pipe; 0 for other pipes. */
+    private static int targetCapacity(Pipe pipe, PipeFilterType type) {
+        return switch (type) {
+            case WOOD_DIAMOND_ITEM, WOOD_DIAMOND_FLUID -> ((PipeBehaviourWoodDiamond) pipe.getBehaviour()).filters.getSlots();
+            case ENGINEERED_DIAMOND_ITEM, ENGINEERED_DIAMOND_FLUID -> ((PipeBehaviourEngineeredDiamondWood) pipe.getBehaviour()).filters.getSlots();
+            default -> 0;
+        };
+    }
+
+    private static List<ItemStack> compact(List<ItemStack> src) {
+        List<ItemStack> out = new ArrayList<>();
+        for (ItemStack s : src) {
+            if (!s.isEmpty()) {
+                out.add(s);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Saved filters paste into a pipe of the same type, and also between BuildCraft's Diamond Wooden
+     * Extraction Pipe and the Engineered Diamond Wooden Pipe of the same kind (item or fluid): both
+     * keep one flat list of ghost filters and the same four modes.
+     */
+    public static boolean compatible(PipeFilterType saved, PipeFilterType target) {
+        if (saved == target) {
+            return true;
+        }
+        return (saved == PipeFilterType.WOOD_DIAMOND_ITEM && target == PipeFilterType.ENGINEERED_DIAMOND_ITEM)
+            || (saved == PipeFilterType.ENGINEERED_DIAMOND_ITEM && target == PipeFilterType.WOOD_DIAMOND_ITEM)
+            || (saved == PipeFilterType.WOOD_DIAMOND_FLUID && target == PipeFilterType.ENGINEERED_DIAMOND_FLUID)
+            || (saved == PipeFilterType.ENGINEERED_DIAMOND_FLUID && target == PipeFilterType.WOOD_DIAMOND_FLUID);
+    }
 
     public static PasteResult applyFilters(Pipe pipe, PipeFilterType type, SavedPipeFilters saved) {
         PipeBehaviour beh = pipe.getBehaviour();
@@ -274,8 +315,11 @@ public class FilterCopierItem extends Item {
             case WOOD_DIAMOND_ITEM, WOOD_DIAMOND_FLUID -> {
                 PipeBehaviourWoodDiamond wd = (PipeBehaviourWoodDiamond) beh;
                 List<ItemStack> src = saved.filters();
+                // A saved filter with more slots than this pipe (Engineered Diamond Wooden, 18) is
+                // compacted in order; pasteToPipe refuses it first if it holds more filters than fit.
+                List<ItemStack> fit = src.size() > wd.filters.getSlots() ? compact(src) : src;
                 for (int i = 0; i < wd.filters.getSlots(); i++) {
-                    ItemStack s = i < src.size() ? src.get(i).copy() : ItemStack.EMPTY;
+                    ItemStack s = i < fit.size() ? fit.get(i).copy() : ItemStack.EMPTY;
                     wd.filters.setStackInSlot(i, s);
                     if (!s.isEmpty()) {
                         pasted++;

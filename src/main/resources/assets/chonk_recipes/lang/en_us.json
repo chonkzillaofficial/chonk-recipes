@@ -123,6 +123,7 @@
   "message.chonk_recipes.filter_copier.copied_one": "Copied 1 filter from %s",
   "message.chonk_recipes.filter_copier.pasted": "Pasted %s filters",
   "message.chonk_recipes.filter_copier.pasted_one": "Pasted 1 filter",
+  "message.chonk_recipes.filter_copier.too_many": "Can't paste: saved filters have %s entries, this pipe only holds %s",
   "message.chonk_recipes.filter_copier.pasted_truncated": "Pasted %s filters (%s extra-slot filters didn't fit — install a Filter Expander)",
   "message.chonk_recipes.filter_copier.empty": "No filters saved. Sneak + right-click a filtered pipe to copy.",
   "message.chonk_recipes.filter_copier.cleared": "Cleared saved filters",

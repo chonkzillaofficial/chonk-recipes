@@ -418,6 +418,78 @@ public final class FilterUtilitiesTest {
         check(wdDstBeh.filters.getStackInSlot(2).is(Items.IRON_INGOT) && wdDstBeh.filterMode == PipeBehaviourWoodDiamond.FilterMode.BLACK_LIST,
             "copier_bc_wood_diamond_copy_paste", "mode=" + wdDstBeh.filterMode);
 
+        // 3g. Cross-paste: BuildCraft Diamond Wooden Extraction <-> Engineered Diamond Wooden (item & fluid)
+        BlockPos wdFluidSrcPos = ORIGIN.offset(0, 0, 18);
+        BlockPos wdFluidDstPos = ORIGIN.offset(2, 0, 18);
+        TilePipeHolder wdFluidSrc = placePipe(w, player, wdFluidSrcPos, BCTransportPipes.diaWoodFluid);
+        TilePipeHolder wdFluidDst = placePipe(w, player, wdFluidDstPos, BCTransportPipes.diaWoodFluid);
+        PipeBehaviourWoodDiamond wdFSrcBeh = (PipeBehaviourWoodDiamond) wdFluidSrc.getPipe().getBehaviour();
+        PipeBehaviourWoodDiamond wdFDstBeh = (PipeBehaviourWoodDiamond) wdFluidDst.getPipe().getBehaviour();
+
+        // BC item -> Engineered item: filters and mode carried over, Engineered slots 9..17 cleared
+        edIDstBeh.filters.setStackInSlot(12, new ItemStack(Items.COAL));
+        copier.onItemUseFirst(clickPipe(w, player, wdSrcPos, copier, true));
+        copier.onItemUseFirst(clickPipe(w, player, edItemDstPos, copier, false));
+        check(edIDstBeh.filters.getStackInSlot(2).is(Items.IRON_INGOT) && edIDstBeh.filters.getStackInSlot(12).isEmpty()
+                && edIDstBeh.filterMode == PipeBehaviourEngineeredDiamondWood.FilterMode.BLACK_LIST,
+            "copier_bc_wood_diamond_item_to_engineered_item", "slot2=" + edIDstBeh.filters.getStackInSlot(2) + " slot12=" + edIDstBeh.filters.getStackInSlot(12) + " mode=" + edIDstBeh.filterMode);
+
+        // Engineered item -> BC item with <= 9 filters spread over 18 slots: compacted in order
+        for (int i = 0; i < 18; i++) {
+            edISrcBeh.filters.setStackInSlot(i, ItemStack.EMPTY);
+        }
+        edISrcBeh.filters.setStackInSlot(1, new ItemStack(Items.DIAMOND));
+        edISrcBeh.filters.setStackInSlot(10, new ItemStack(Items.EMERALD));
+        edISrcBeh.filters.setStackInSlot(15, new ItemStack(Items.REDSTONE));
+        edISrcBeh.filterMode = PipeBehaviourEngineeredDiamondWood.FilterMode.ROUND_ROBIN;
+        copier.onItemUseFirst(clickPipe(w, player, edItemSrcPos, copier, true));
+        copier.onItemUseFirst(clickPipe(w, player, wdDstPos, copier, false));
+        check(wdDstBeh.filters.getStackInSlot(0).is(Items.DIAMOND) && wdDstBeh.filters.getStackInSlot(1).is(Items.EMERALD)
+                && wdDstBeh.filters.getStackInSlot(2).is(Items.REDSTONE) && wdDstBeh.filters.getStackInSlot(3).isEmpty()
+                && wdDstBeh.filterMode == PipeBehaviourWoodDiamond.FilterMode.ROUND_ROBIN,
+            "copier_engineered_item_to_bc_compacts_when_fits",
+            "slots=" + wdDstBeh.filters.getStackInSlot(0) + "," + wdDstBeh.filters.getStackInSlot(1) + "," + wdDstBeh.filters.getStackInSlot(2) + "," + wdDstBeh.filters.getStackInSlot(3) + " mode=" + wdDstBeh.filterMode);
+
+        // Engineered item -> BC item with 10 filters: refused, target untouched
+        for (int i = 0; i < 18; i++) {
+            edISrcBeh.filters.setStackInSlot(i, i < 5 || i >= 13 ? new ItemStack(Items.STONE) : ItemStack.EMPTY);
+        }
+        edISrcBeh.filterMode = PipeBehaviourEngineeredDiamondWood.FilterMode.BLACK_LIST;
+        copier.onItemUseFirst(clickPipe(w, player, edItemSrcPos, copier, true));
+        SavedPipeFilters savedEd = copier.get(PipeUtilities.SAVED_PIPE_FILTERS.get());
+        copier.onItemUseFirst(clickPipe(w, player, wdDstPos, copier, false));
+        check(savedEd != null && savedEd.nonEmptyCount() == 10
+                && wdDstBeh.filters.getStackInSlot(0).is(Items.DIAMOND) && wdDstBeh.filters.getStackInSlot(1).is(Items.EMERALD)
+                && wdDstBeh.filters.getStackInSlot(2).is(Items.REDSTONE) && wdDstBeh.filterMode == PipeBehaviourWoodDiamond.FilterMode.ROUND_ROBIN
+                && copier.get(PipeUtilities.SAVED_PIPE_FILTERS.get()) == savedEd,
+            "copier_engineered_item_to_bc_refuses_when_too_many", "savedCount=" + (savedEd == null ? -1 : savedEd.nonEmptyCount()) + " slot0=" + wdDstBeh.filters.getStackInSlot(0) + " mode=" + wdDstBeh.filterMode);
+
+        // Item/fluid mismatch across the two pipe families stays refused
+        copier.onItemUseFirst(clickPipe(w, player, wdFluidDstPos, copier, false));
+        check(wdFDstBeh.filters.getStackInSlot(0).isEmpty(), "copier_rejects_engineered_item_to_bc_fluid", "slot0=" + wdFDstBeh.filters.getStackInSlot(0));
+
+        // Fluid: BC fluid -> Engineered fluid
+        wdFSrcBeh.filters.setStackInSlot(3, new ItemStack(Items.WATER_BUCKET));
+        wdFSrcBeh.filters.setStackInSlot(8, new ItemStack(Items.LAVA_BUCKET));
+        wdFSrcBeh.filterMode = PipeBehaviourWoodDiamond.FilterMode.BLACK_LIST;
+        copier.onItemUseFirst(clickPipe(w, player, wdFluidSrcPos, copier, true));
+        copier.onItemUseFirst(clickPipe(w, player, edFluidDstPos, copier, false));
+        check(edFDstBeh.filters.getStackInSlot(3).is(Items.WATER_BUCKET) && edFDstBeh.filters.getStackInSlot(8).is(Items.LAVA_BUCKET)
+                && edFDstBeh.filters.getStackInSlot(0).isEmpty() && edFDstBeh.filterMode == PipeBehaviourEngineeredDiamondWood.FilterMode.BLACK_LIST,
+            "copier_bc_wood_diamond_fluid_to_engineered_fluid", "slot3=" + edFDstBeh.filters.getStackInSlot(3) + " mode=" + edFDstBeh.filterMode);
+
+        // Fluid: Engineered fluid -> BC fluid
+        copier.onItemUseFirst(clickPipe(w, player, edFluidDstPos, copier, true));
+        copier.onItemUseFirst(clickPipe(w, player, wdFluidDstPos, copier, false));
+        // Engineered has 18 slots, so its filters (slots 3 and 8) are compacted into BC slots 0 and 1
+        check(wdFDstBeh.filters.getStackInSlot(0).is(Items.WATER_BUCKET) && wdFDstBeh.filters.getStackInSlot(1).is(Items.LAVA_BUCKET)
+                && wdFDstBeh.filters.getStackInSlot(2).isEmpty() && wdFDstBeh.filterMode == PipeBehaviourWoodDiamond.FilterMode.BLACK_LIST,
+            "copier_engineered_fluid_to_bc_wood_diamond_fluid", "slot0=" + wdFDstBeh.filters.getStackInSlot(0) + " mode=" + wdFDstBeh.filterMode);
+        copier.onItemUseFirst(clickPipe(w, player, wdDstPos, copier, false));
+        check(wdDstBeh.filters.getStackInSlot(0).is(Items.DIAMOND) && wdDstBeh.filters.getStackInSlot(2).is(Items.REDSTONE)
+                && wdDstBeh.filterMode == PipeBehaviourWoodDiamond.FilterMode.ROUND_ROBIN,
+            "copier_rejects_engineered_fluid_to_bc_item", "slot0=" + wdDstBeh.filters.getStackInSlot(0) + " mode=" + wdDstBeh.filterMode);
+
         BlockPos emSrcPos = ORIGIN.offset(12, 0, 12);
         BlockPos emDstPos = ORIGIN.offset(14, 0, 12);
         TilePipeHolder emSrc = placePipe(w, player, emSrcPos, BCTransportPipes.emzuliItem);
