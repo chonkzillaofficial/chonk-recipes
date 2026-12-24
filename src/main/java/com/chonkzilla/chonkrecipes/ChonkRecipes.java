@@ -128,7 +128,6 @@ public class ChonkRecipes {
         if (ModList.get().isLoaded("ae2")) {
             com.chonkzilla.chonkrecipes.ae2.NuclearAe2.init(modEventBus);
         }
-        com.chonkzilla.chonkrecipes.quantum.QuantumPumpkin.init(modEventBus);
         com.chonkzilla.chonkrecipes.block.ReinforcedBlocks.init(BLOCKS, ITEMS);
         com.chonkzilla.chonkrecipes.solar.SolarPanels.init(BLOCKS, ITEMS, BLOCK_ENTITY_TYPES, modEventBus);
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
@@ -172,9 +171,6 @@ public class ChonkRecipes {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(CHONK_WRENCH);
             ElectricChonkWrenchItem.addCreative(event);
-        }
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
-            com.chonkzilla.chonkrecipes.quantum.QuantumPumpkin.addCreative(event);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(CINNABAR_DUST);

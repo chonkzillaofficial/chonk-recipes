@@ -8,7 +8,6 @@
     "ic2r:quantum_helmet",
     "ic2r:quantum_chestplate",
     "ic2r:quantum_leggings",
-    "ic2r:quantum_boots",
-    "chonk_recipes:quantum_carved_pumpkin"
+    "ic2r:quantum_boots"
   ]
 }

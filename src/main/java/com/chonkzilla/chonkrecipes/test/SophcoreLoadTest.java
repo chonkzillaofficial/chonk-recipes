@@ -172,8 +172,6 @@ public final class SophcoreLoadTest {
 
         checkFlashlightFalloff();
 
-        QuantumPumpkinLoadTest.run(srv);
-
         check(BuiltInRegistries.ITEM.get(Identifier.parse("chonk_recipes:chonk_wrench")).isPresent(),
             "chonk_wrench_registered", "");
         check(BuiltInRegistries.ITEM.get(Identifier.parse("chonk_recipes:rain_collector")).isPresent()

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "chonk_recipes:block/quantum_carved_pumpkin_front",
-    "side": "chonk_recipes:block/quantum_carved_pumpkin_side",
-    "top": "chonk_recipes:block/quantum_carved_pumpkin_top"
-  }
-}
